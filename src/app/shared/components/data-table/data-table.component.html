@@ -1,0 +1,54 @@
+<div class="data-table">
+  @if (loading()) {
+    <div class="data-table__status">Yükleniyor...</div>
+  } @else if (!result() || result()!.total === 0) {
+    <div class="data-table__status">{{ emptyMessage() }}</div>
+  } @else {
+    <div class="data-table__scroll">
+      <table class="data-table__table">
+        <thead>
+          <tr>
+            @for (column of columns(); track column.key) {
+              <th (click)="sortChange.emit(column.key)">
+                {{ column.label }}
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of result()!.items; track row.id) {
+            <tr (click)="rowClick.emit(row)">
+              @for (column of columns(); track column.key) {
+                <td>{{ cellValue(row, column) }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="data-table__pagination">
+      <span class="data-table__pagination-info">
+        Sayfa {{ result()!.page }} / {{ totalPages(result()!) }}
+        ({{ result()!.total }} kayıt)
+      </span>
+
+      <div class="data-table__pagination-actions">
+        <button
+          type="button"
+          [disabled]="result()!.page <= 1"
+          (click)="pageChange.emit(result()!.page - 1)"
+        >
+          Önceki
+        </button>
+        <button
+          type="button"
+          [disabled]="result()!.page >= totalPages(result()!)"
+          (click)="pageChange.emit(result()!.page + 1)"
+        >
+          Sonraki
+        </button>
+      </div>
+    </div>
+  }
+</div>

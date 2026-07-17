@@ -1,0 +1,127 @@
+<div class="participant-detail-page">
+  @if (loading()) {
+    <div class="participant-detail-page__status">Yükleniyor...</div>
+  } @else if (!participant()) {
+    <div class="participant-detail-page__status">Katılımcı bulunamadı.</div>
+  } @else {
+    <div class="participant-detail-page__profile">
+      <div class="participant-detail-page__avatar">{{ initials() }}</div>
+
+      <div class="participant-detail-page__profile-info">
+        <h2>{{ participant()!.fullName }}</h2>
+        <div class="participant-detail-page__meta-row">
+          <span class="participant-detail-page__meta-item">{{ participant()!.email }}</span>
+          <span class="participant-detail-page__meta-item">{{ participant()!.phone }}</span>
+          <span
+            class="participant-detail-page__badge"
+            [class.participant-detail-page__badge--active]="participant()!.active"
+            [class.participant-detail-page__badge--inactive]="!participant()!.active"
+          >
+            {{ participant()!.active ? 'Aktif' : 'Pasif' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="participant-detail-page__header-actions">
+        <a class="participant-detail-page__edit-button" [routerLink]="['/katilimcilar', participantId, 'duzenle']">
+          Düzenle
+        </a>
+        <button type="button" class="participant-detail-page__delete-button" (click)="deleteParticipant()">
+          Katılımcıyı Sil
+        </button>
+      </div>
+    </div>
+
+    <div class="participant-detail-page__section">
+      <h3>Kayıtlı Olduğu Kurslar</h3>
+      @if (enrollmentRows().length === 0) {
+        <p class="participant-detail-page__empty">Bu katılımcı henüz hiçbir kursa kayıtlı değil.</p>
+      } @else {
+        <div class="participant-detail-page__grid">
+          @for (row of enrollmentRows(); track row.id) {
+            <div class="participant-detail-page__card">
+              <div class="participant-detail-page__card-top">
+                <span
+                  class="participant-detail-page__badge"
+                  [class]="'participant-detail-page__badge--' + ENROLLMENT_STATUS_MODIFIERS[row.status]"
+                >
+                  {{ ENROLLMENT_STATUS_LABELS[row.status] }}
+                </span>
+                <span class="participant-detail-page__card-date">{{ row.enrolledAt | date: 'dd.MM.yyyy' }}</span>
+              </div>
+              <h4 class="participant-detail-page__card-title">{{ row.courseTitle }}</h4>
+
+              @if (row.status === EnrollmentStatus.Aktif) {
+                <div class="participant-detail-page__card-actions">
+                  <button type="button" class="participant-detail-page__complete-button" (click)="completeEnrollment(row)">
+                    Tamamla
+                  </button>
+                  <button type="button" class="participant-detail-page__cancel-button" (click)="cancelEnrollment(row)">
+                    İptal Et
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="participant-detail-page__section">
+      <h3>Sınav Sonuçları</h3>
+      @if (examResultRows().length === 0) {
+        <p class="participant-detail-page__empty">Bu katılımcının henüz girilmiş bir sınav sonucu yok.</p>
+      } @else {
+        <div class="participant-detail-page__grid">
+          @for (row of examResultRows(); track row.examTitle + row.completedAt) {
+            <div class="participant-detail-page__card">
+              <div class="participant-detail-page__card-top">
+                <span
+                  class="participant-detail-page__badge"
+                  [class.participant-detail-page__badge--pass]="row.passed"
+                  [class.participant-detail-page__badge--fail]="!row.passed"
+                >
+                  {{ row.passed ? 'Geçti' : 'Kaldı' }}
+                </span>
+                <span class="participant-detail-page__card-date">{{ row.completedAt | date: 'dd.MM.yyyy' }}</span>
+              </div>
+              <h4 class="participant-detail-page__card-title">{{ row.examTitle }}</h4>
+              <p class="participant-detail-page__card-subtitle">{{ row.courseTitle }}</p>
+              <div class="participant-detail-page__score">
+                {{ row.netScore }}
+                <span>net puan</span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="participant-detail-page__section">
+      <h3>Sertifika Durumu</h3>
+      @if (certificateRows().length === 0) {
+        <p class="participant-detail-page__empty">Bu katılımcı için henüz değerlendirilecek sertifika kaydı yok.</p>
+      } @else {
+        <div class="participant-detail-page__grid">
+          @for (row of certificateRows(); track row.courseTitle) {
+            <div class="participant-detail-page__card">
+              <div class="participant-detail-page__card-top">
+                <span
+                  class="participant-detail-page__badge"
+                  [class]="'participant-detail-page__badge--cert-' + CERTIFICATE_STATUS_MODIFIERS[row.status]"
+                >
+                  {{ CERTIFICATE_STATUS_LABELS[row.status] }}
+                </span>
+                <span class="participant-detail-page__card-date">%{{ row.attendanceRate }} katılım</span>
+              </div>
+              <h4 class="participant-detail-page__card-title">{{ row.courseTitle }}</h4>
+              <p class="participant-detail-page__card-subtitle">
+                Sınav: {{ row.examPassed ? 'Geçti' : 'Geçmedi' }}
+              </p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

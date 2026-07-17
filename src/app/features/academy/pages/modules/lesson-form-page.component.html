@@ -1,0 +1,49 @@
+<div class="lesson-form-page">
+  <h2>{{ isEditMode ? 'Ders Düzenle' : 'Yeni Ders' }}</h2>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="lesson-form-page__form">
+    <label class="lesson-form-page__field">
+      <span>Ders Başlığı</span>
+      <input type="text" formControlName="title" maxlength="150" />
+      @if (form.controls.title.invalid && form.controls.title.touched) {
+        <small>3-150 karakter arasında olmalı.</small>
+      }
+    </label>
+
+    <label class="lesson-form-page__field">
+      <span>İçerik Tipi</span>
+      <select formControlName="contentType">
+        <option value="VIDEO">Video</option>
+        <option value="DOKUMAN">Doküman</option>
+        <option value="CANLI_OTURUM">Canlı Oturum</option>
+      </select>
+    </label>
+
+    <label class="lesson-form-page__field">
+      <span>İçerik Adresi (URL)</span>
+      <input type="text" formControlName="contentUrl" maxlength="300" />
+      @if (form.controls.contentUrl.invalid && form.controls.contentUrl.touched) {
+        <small>İçerik adresi zorunludur.</small>
+      }
+    </label>
+
+    <label class="lesson-form-page__field">
+      <span>Sıra</span>
+      <input type="number" formControlName="order" min="1" />
+    </label>
+
+    <label class="lesson-form-page__field">
+      <span>Süre (dakika)</span>
+      <input type="number" formControlName="durationMinutes" min="1" max="600" />
+      @if (form.controls.durationMinutes.invalid && form.controls.durationMinutes.touched) {
+        <small>1-600 dakika arasında olmalı.</small>
+      }
+    </label>
+
+    <div class="lesson-form-page__actions">
+      <button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Kaydediliyor...' : 'Dersi Kaydet' }}
+      </button>
+    </div>
+  </form>
+</div>

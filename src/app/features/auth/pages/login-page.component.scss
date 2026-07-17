@@ -1,0 +1,126 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $space-4;
+  background: $color-background;
+
+  &__card {
+    @include card;
+    padding: $space-6;
+    width: 100%;
+    max-width: 360px;
+    max-height: 520px;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+
+    @include responsive(mobile) {
+      padding: $space-4;
+    }
+  }
+
+  &__title {
+    font-size: $font-size-xl;
+    font-weight: 700;
+    color: $color-primary;
+    margin-bottom: $space-1;
+  }
+
+  &__subtitle {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    margin-bottom: $space-5;
+  }
+
+  &__role-list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+  }
+
+  &__account-list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    overflow-y: auto;
+    padding-right: $space-1;
+  }
+
+  &__role-item,
+  &__account-item {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-3;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    background: $color-surface;
+    cursor: pointer;
+    text-align: left;
+    flex-shrink: 0;
+
+    &:hover {
+      background: $color-background;
+      border-color: $color-primary;
+    }
+  }
+
+  &__role-avatar,
+  &__account-avatar {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: $color-primary;
+    color: $color-surface;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: $font-size-sm;
+  }
+
+  &__role-text,
+  &__account-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__role-name,
+  &__account-name {
+    font-size: $font-size-sm;
+    font-weight: 500;
+    color: $color-text;
+  }
+
+  &__role-desc,
+  &__account-email {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__back {
+    align-self: flex-start;
+    padding: $space-1 $space-2;
+    border: none;
+    background: none;
+    color: $color-primary;
+    font-size: $font-size-sm;
+    cursor: pointer;
+    margin-bottom: $space-2;
+    flex-shrink: 0;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

@@ -1,0 +1,77 @@
+<div class="instructor-detail-page">
+  <a class="instructor-detail-page__back" routerLink="/egitmenler">← Eğitmenler</a>
+
+  @if (loading()) {
+    <div class="instructor-detail-page__status">Yükleniyor...</div>
+  } @else {
+    @if (instructor(); as person) {
+      <div class="instructor-detail-page__header">
+        <div class="instructor-detail-page__identity">
+          <span class="instructor-detail-page__avatar">{{ person.fullName.charAt(0) }}</span>
+          <div>
+            <h2>{{ person.fullName }}</h2>
+            <span
+              class="instructor-detail-page__badge"
+              [class.instructor-detail-page__badge--active]="person.active"
+              [class.instructor-detail-page__badge--inactive]="!person.active"
+            >
+              {{ person.active ? 'Aktif' : 'Pasif' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="instructor-detail-page__actions">
+          <a class="instructor-detail-page__edit-button" [routerLink]="['/egitmenler', person.id, 'duzenle']">
+            Düzenle
+          </a>
+          <button type="button" class="instructor-detail-page__delete-button" (click)="deleteInstructor()">
+            Sil
+          </button>
+        </div>
+      </div>
+
+      <div class="instructor-detail-page__info-card">
+        <div class="instructor-detail-page__info-row">
+          <span class="instructor-detail-page__info-label">E-posta</span>
+          <span class="instructor-detail-page__info-value">{{ person.email }}</span>
+        </div>
+        <div class="instructor-detail-page__info-row">
+          <span class="instructor-detail-page__info-label">Telefon</span>
+          <span class="instructor-detail-page__info-value">{{ person.phone }}</span>
+        </div>
+        <div class="instructor-detail-page__info-row">
+          <span class="instructor-detail-page__info-label">Uzmanlık Alanları</span>
+          <div class="instructor-detail-page__tags">
+            @for (area of person.expertiseAreas; track area) {
+              <span class="instructor-detail-page__tag">{{ area }}</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="instructor-detail-page__courses-card">
+        <h3>Kursları ({{ courses().length }})</h3>
+
+        @if (courses().length === 0) {
+          <p class="instructor-detail-page__status">Bu eğitmenin henüz bir kursu yok.</p>
+        } @else {
+          <ul class="instructor-detail-page__course-list">
+            @for (course of courses(); track course.id) {
+              <li>
+                <a class="instructor-detail-page__course-item" [routerLink]="['/kurslar', course.id]">
+                  <span class="instructor-detail-page__course-title">{{ course.title }}</span>
+                  <span
+                    class="instructor-detail-page__course-badge"
+                    [class]="'instructor-detail-page__course-badge--' + STATUS_MODIFIERS[course.status]"
+                  >
+                    {{ STATUS_LABELS[course.status] }}
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  }
+</div>

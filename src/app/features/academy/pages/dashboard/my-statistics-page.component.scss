@@ -1,0 +1,143 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.my-statistics-page {
+  &__subtitle {
+    color: $color-text-muted;
+    font-size: $font-size-sm;
+    margin-bottom: $space-4;
+  }
+
+  &__summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: $space-4;
+    margin-bottom: $space-5;
+  }
+
+  &__stat-card {
+    @include card;
+    @include flex-center($space-2);
+    flex-direction: column;
+    padding: $space-4;
+  }
+
+  &__stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: $color-text;
+  }
+
+  &__stat-label {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    text-align: center;
+  }
+
+  &__donut {
+    width: 96px;
+    height: 96px;
+  }
+
+  &__donut-track {
+    fill: none;
+    stroke: $color-background;
+    stroke-width: 8;
+  }
+
+  &__donut-fill {
+    fill: none;
+    stroke-width: 8;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: 48px 48px;
+    transition: stroke-dashoffset 0.4s ease;
+
+    &--attendance {
+      stroke: $color-primary;
+    }
+
+    &--success {
+      stroke: $color-success;
+    }
+  }
+
+  &__donut-text {
+    font-size: 15px;
+    font-weight: 700;
+    fill: $color-text;
+  }
+
+  &__chart-card {
+    @include card;
+    padding: $space-4;
+
+    h3 {
+      font-size: $font-size-base;
+      font-weight: 700;
+      margin-bottom: $space-3;
+    }
+  }
+
+  &__empty {
+    color: $color-text-muted;
+    font-size: $font-size-sm;
+  }
+
+  &__bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+  }
+
+  &__bar-row {
+    display: grid;
+    grid-template-columns: 160px 1fr 48px;
+    align-items: center;
+    gap: $space-3;
+  }
+
+  &__bar-label {
+    font-size: $font-size-sm;
+    color: $color-text;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__bar-track {
+    height: 10px;
+    background: $color-background;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  &__bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, $color-primary, $color-info);
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+
+  &__bar-value {
+    font-size: $font-size-sm;
+    font-weight: 600;
+    color: $color-text-muted;
+    text-align: right;
+  }
+
+  @include responsive(mobile) {
+    &__summary {
+      grid-template-columns: 1fr;
+    }
+
+    &__bar-row {
+      grid-template-columns: 1fr;
+      gap: $space-1;
+    }
+
+    &__bar-value {
+      text-align: left;
+    }
+  }
+}

@@ -1,0 +1,112 @@
+@use 'tokens' as *;
+
+/// Verilen breakpoint'in altında stil uygular.
+@mixin responsive($breakpoint) {
+  @if $breakpoint == mobile {
+    @media (max-width: $breakpoint-mobile) {
+      @content;
+    }
+  } @else if $breakpoint == tablet {
+    @media (max-width: $breakpoint-tablet) {
+      @content;
+    }
+  }
+}
+
+/// Flex ile ortalama — projede en sık tekrar eden pattern.
+@mixin flex-center($gap: 0) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $gap;
+}
+
+/// Standart kart görünümü (dashboard KPI kartları, liste satırları vb. için).
+@mixin card {
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  box-shadow: $shadow-sm;
+}
+
+/// Liste sayfalarındaki arama/filtre/sırala satırı — courses, participants,
+/// exams, results, certificates arasında tekrar eden ortak düzen. Üstte
+/// gradient bir vurgu şeridi olan, belirgin gölgeli bir "araç çubuğu" kartı.
+/// NOT: overflow bilerek görünür bırakılıyor — courses sayfasındaki kategori
+/// mega-menu dropdown'ı bu barın dışına taşıyor, overflow:hidden onu keserdi.
+@mixin filter-bar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3;
+  margin-bottom: $space-4;
+  padding: $space-4;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-md;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    border-radius: $radius-lg $radius-lg 0 0;
+    background: linear-gradient(90deg, $color-primary, $color-info);
+  }
+
+  // Dar ekranda her filtre tam genişlik, alt alta dizilir (yan yana sıkışıp
+  // yarım kesilmek yerine). Sabit piksel genişlikli input'lar kendi
+  // kurallarında ayrıca `width: 100%` ile override edilmeli.
+  @include responsive(mobile) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/// Genişliği ekrandan taşabilecek tabloları (native `<table>` veya
+/// app-data-table) saran, sadece gerektiğinde yatay kaydırma sunan sarmalayıcı.
+@mixin table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/// Filtre çubuğundaki input/select için ortak temel görünüm — belirgin
+/// (1.5px) kenarlık, tam yuvarlak (pill) köşe, hover'da renkli gölgeyle
+/// hafif kalkma, focus'ta belirgin glow halkası.
+@mixin filter-input {
+  padding: $space-2 $space-4;
+  border: 1.5px solid $color-border;
+  border-radius: 999px;
+  font-size: $font-size-sm;
+  background: $color-surface;
+  color: $color-text;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    border-color: $color-primary;
+    box-shadow: 0 4px 10px rgba($color-primary, 0.18);
+    transform: translateY(-1px);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $color-primary;
+    box-shadow: 0 0 0 4px rgba($color-primary, 0.16);
+    transform: translateY(-1px);
+  }
+}
+
+/// Büyüteç ikonlu arama input'u (ikon salt CSS background-image, HTML değişmez).
+@mixin search-input {
+  @include filter-input;
+  padding-left: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 14px center;
+  background-size: 16px 16px;
+}

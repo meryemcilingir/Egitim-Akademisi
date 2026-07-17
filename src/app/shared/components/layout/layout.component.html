@@ -1,0 +1,108 @@
+<div class="layout">
+  <header class="layout__topbar">
+ <button
+  type="button"
+  class="layout__hamburger"
+  (click)="toggleSidebar()"
+  aria-label="Menüyü aç/kapat"
+>
+  <span></span>
+  <span></span>
+  <span></span>
+</button>
+    <span class="layout__brand">Eğitim Akademisi</span>
+
+    <div class="layout__nav-history">
+      <button
+        type="button"
+        class="layout__nav-history-button"
+        [disabled]="!canGoBack()"
+        (click)="goBack()"
+        aria-label="Geri git"
+        title="Geri"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="layout__nav-history-button"
+        [disabled]="!canGoForward()"
+        (click)="goForward()"
+        aria-label="İleri git"
+        title="İleri"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="layout__topbar-spacer"></div>
+
+    <app-notification-bell />
+
+    <div class="layout__account" #accountMenuRef>
+      <button type="button" class="layout__account-trigger" (click)="toggleAccountMenu()">
+        <span class="layout__account-avatar">{{ initials() }}</span>
+        <span class="layout__account-info">
+          <span class="layout__account-name">{{ currentDisplayName() || ROLE_LABELS[currentRole()] }}</span>
+          <span class="layout__account-role">{{ ROLE_LABELS[currentRole()] }}</span>
+        </span>
+        <svg
+          class="layout__account-chevron"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
+
+      @if (accountMenuOpen()) {
+        <div class="layout__account-menu">
+          <button type="button" class="layout__logout" (click)="switchAccount()">Çıkış Yap</button>
+        </div>
+      }
+    </div>
+  </header>
+
+  <div class="layout__body">
+    <div
+      class="layout__backdrop"
+      [class.layout__backdrop--visible]="!sidebarCollapsed()"
+      (click)="closeSidebar()"
+    ></div>
+
+    <aside class="layout__sidebar" [class.layout__sidebar--collapsed]="sidebarCollapsed()">
+      <div class="layout__sidebar-inner">
+        <nav class="layout__nav">
+          @for (item of navItems(); track item.path) {
+            <a
+              class="layout__nav-link"
+              [routerLink]="item.path"
+              routerLinkActive="layout__nav-link--active"
+              (click)="onNavLinkClick()"
+            >
+              {{ item.label }}
+              @if (item.badgeCount && item.badgeCount() > 0) {
+                <span class="layout__nav-badge">{{ item.badgeCount() }}</span>
+              }
+            </a>
+          }
+        </nav>
+      </div>
+    </aside>
+
+    <main class="layout__content">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<app-toast />
+<app-confirm-dialog />

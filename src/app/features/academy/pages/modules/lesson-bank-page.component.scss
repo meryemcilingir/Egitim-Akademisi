@@ -1,0 +1,107 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.lesson-bank-page {
+  &__header {
+    @include flex-center($space-2);
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-bottom: $space-4;
+  }
+
+  &__new-button {
+    padding: $space-2 $space-4;
+    background: $color-primary;
+    color: $color-surface;
+    border-radius: $radius-sm;
+    font-size: $font-size-sm;
+    font-weight: 500;
+
+    &:hover {
+      background: $color-primary-dark;
+      text-decoration: none;
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+  }
+
+  &__item {
+    @include card;
+    padding: $space-3;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: $space-3;
+  }
+
+  &__item-text {
+    flex: 1;
+
+    p {
+      margin-top: $space-1;
+    }
+  }
+
+  &__item-order {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+  }
+
+  &__item-meta {
+    display: inline-block;
+    margin-top: $space-1;
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+  }
+
+  &__item-actions {
+    display: flex;
+    gap: $space-2;
+    flex-shrink: 0;
+  }
+
+  &__item-edit {
+    padding: $space-1 $space-3;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    background: $color-surface;
+    color: $color-text;
+    font-size: $font-size-sm;
+
+    &:hover {
+      background: $color-background;
+      text-decoration: none;
+    }
+  }
+
+  &__item-delete {
+    padding: $space-1 $space-3;
+    border: 1px solid $color-danger;
+    border-radius: $radius-sm;
+    background: $color-surface;
+    color: $color-danger;
+    font-size: $font-size-sm;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba($color-danger, 0.08);
+    }
+  }
+
+  @include responsive(mobile) {
+    &__header {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    &__item {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+}

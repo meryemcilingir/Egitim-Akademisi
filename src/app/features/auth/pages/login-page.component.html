@@ -1,0 +1,60 @@
+<div class="login-page">
+  <div class="login-page__card">
+    <h1 class="login-page__title">Eğitim Akademisi</h1>
+    <p class="login-page__subtitle">Devam etmek için bir hesap seçin</p>
+
+    @if (viewingAccountsFor() === null) {
+      <div class="login-page__role-list">
+        <button type="button" class="login-page__role-item" (click)="selectRole(UserRole.EgitimYoneticisi)">
+          <span class="login-page__role-avatar">EY</span>
+          <span class="login-page__role-text">
+            <span class="login-page__role-name">Eğitim Yöneticisi</span>
+            <span class="login-page__role-desc">Sistem geneli yönetim</span>
+          </span>
+        </button>
+
+        <button type="button" class="login-page__role-item" (click)="selectRole(UserRole.Egitmen)">
+          <span class="login-page__role-avatar">EĞ</span>
+          <span class="login-page__role-text">
+            <span class="login-page__role-name">Eğitmen</span>
+            <span class="login-page__role-desc">Kendi kurslarınızı yönetin</span>
+          </span>
+        </button>
+
+        <button type="button" class="login-page__role-item" (click)="selectRole(UserRole.Katilimci)">
+          <span class="login-page__role-avatar">KT</span>
+          <span class="login-page__role-text">
+            <span class="login-page__role-name">Katılımcı</span>
+            <span class="login-page__role-desc">Kurslarınızı ve sonuçlarınızı görün</span>
+          </span>
+        </button>
+      </div>
+    } @else if (viewingAccountsFor() === UserRole.Egitmen) {
+      <div class="login-page__account-list">
+        <button type="button" class="login-page__back" (click)="backToRoleSelection()">← Geri</button>
+        @for (instructor of instructors(); track instructor.id) {
+          <button type="button" class="login-page__account-item" (click)="selectInstructor(instructor)">
+            <span class="login-page__account-avatar">{{ instructor.fullName.charAt(0) }}</span>
+            <span class="login-page__account-text">
+              <span class="login-page__account-name">{{ instructor.fullName }}</span>
+              <span class="login-page__account-email">{{ instructor.email }}</span>
+            </span>
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="login-page__account-list">
+        <button type="button" class="login-page__back" (click)="backToRoleSelection()">← Geri</button>
+        @for (participant of participants(); track participant.id) {
+          <button type="button" class="login-page__account-item" (click)="selectParticipant(participant)">
+            <span class="login-page__account-avatar">{{ participant.fullName.charAt(0) }}</span>
+            <span class="login-page__account-text">
+              <span class="login-page__account-name">{{ participant.fullName }}</span>
+              <span class="login-page__account-email">{{ participant.email }}</span>
+            </span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+</div>

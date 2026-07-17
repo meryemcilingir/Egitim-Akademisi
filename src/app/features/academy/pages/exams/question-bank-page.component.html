@@ -1,0 +1,43 @@
+<div class="question-bank-page">
+  <div class="question-bank-page__header">
+    <h2>{{ examTitle() }} — Soru Bankası</h2>
+    <a class="question-bank-page__new-button" [routerLink]="['/sinavlar', examId, 'sorular', 'yeni']">
+      Yeni Soru Ekle
+    </a>
+  </div>
+
+  @if (loading()) {
+    <p>Yükleniyor...</p>
+  } @else if (questions().length === 0) {
+    <p>Bu sınava henüz soru eklenmedi.</p>
+  } @else {
+    <div class="question-bank-page__list">
+      @for (question of questions(); track question.id) {
+        <div class="question-bank-page__item">
+          <div class="question-bank-page__item-text">
+            <span class="question-bank-page__item-points">{{ question.points }} puan</span>
+            <p>{{ question.text }}</p>
+            <span
+              class="question-bank-page__item-badge"
+              [class.question-bank-page__item-badge--aktif]="question.status === QuestionStatus.Aktif"
+              [class.question-bank-page__item-badge--pasif]="question.status === QuestionStatus.Pasif"
+            >
+              {{ question.status === QuestionStatus.Aktif ? 'Aktif' : 'Pasif' }}
+            </span>
+          </div>
+          <div class="question-bank-page__item-actions">
+            @if (question.status === QuestionStatus.Aktif) {
+              <button type="button" (click)="deactivate(question)">Pasife Al</button>
+            } @else {
+              <button type="button" (click)="activate(question)">Aktif Et</button>
+            }
+            <a class="question-bank-page__item-edit" [routerLink]="['/sinavlar', examId, 'sorular', question.id, 'duzenle']">
+              Düzenle
+            </a>
+            <button type="button" class="question-bank-page__item-delete" (click)="delete(question)">Sil</button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

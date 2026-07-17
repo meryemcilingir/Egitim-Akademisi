@@ -1,0 +1,333 @@
+<div class="dashboard-page">
+  <div class="dashboard-page__header">
+    <h2>Genel Bakış</h2>
+    <p class="dashboard-page__welcome">{{ welcomeMessage() }}</p>
+  </div>
+
+  @if (currentRole() === UserRole.Katilimci) {
+    <div class="dashboard-page__kpi-grid dashboard-page__kpi-grid--static">
+      @for (kpi of participantKpis(); track kpi.label) {
+        <ng-container *ngTemplateOutlet="participantKpiCard; context: { $implicit: kpi }" />
+      }
+    </div>
+
+    @if (upcomingActivities().length > 0) {
+      <div class="dashboard-page__upcoming-card">
+        <div class="dashboard-page__card-header">
+          <h3>Yaklaşan Aktiviteler</h3>
+        </div>
+        <div class="dashboard-page__upcoming-list">
+          @for (item of upcomingActivities(); track item.id) {
+            <div class="dashboard-page__upcoming-item">
+              <div class="dashboard-page__upcoming-date">
+                <span class="dashboard-page__upcoming-day">{{ item.date | date: 'dd' }}</span>
+                <span class="dashboard-page__upcoming-month">{{ item.date | date: 'MMM' }}</span>
+              </div>
+              <div class="dashboard-page__upcoming-body">
+                <span class="dashboard-page__upcoming-title">
+                  <span
+                    class="dashboard-page__upcoming-type"
+                    [class.dashboard-page__upcoming-type--sinav]="item.type === 'sinav'"
+                  >
+                    {{ item.type === 'sinav' ? 'Sınav' : 'Ders' }}
+                  </span>
+                  {{ item.title }}
+                </span>
+                <span class="dashboard-page__upcoming-sub">{{ item.courseTitle }}</span>
+              </div>
+              <span class="dashboard-page__upcoming-days-left">
+                @if (item.daysLeft === 0) {
+                  Bugün
+                } @else if (item.daysLeft === 1) {
+                  Yarın
+                } @else {
+                  {{ item.daysLeft }} gün sonra
+                }
+              </span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <div class="dashboard-page__columns">
+      <div class="dashboard-page__progress-card">
+        <div class="dashboard-page__card-header">
+          <h3>Kurs İlerlemeniz</h3>
+          <a class="dashboard-page__card-link" routerLink="/kurslar">Tüm Kurslarım</a>
+        </div>
+
+        @if (courseProgress().length === 0) {
+          <p class="dashboard-page__activity-empty">Henüz aktif bir kursunuz yok.</p>
+        } @else {
+          <div class="dashboard-page__progress-list">
+            @for (item of courseProgress(); track item.courseId) {
+              <div class="dashboard-page__progress-item">
+                <div class="dashboard-page__progress-item-icon">
+                  <ng-container *ngTemplateOutlet="iconSvg; context: { $implicit: 'course' }" />
+                </div>
+                <div class="dashboard-page__progress-item-body">
+                  <div class="dashboard-page__progress-item-top">
+                    <span class="dashboard-page__progress-item-title">{{ item.courseTitle }}</span>
+                    <span class="dashboard-page__progress-item-percent">%{{ item.progress }}</span>
+                  </div>
+                  <div class="dashboard-page__progress-bar">
+                    <div class="dashboard-page__progress-bar-fill" [style.width.%]="item.progress"></div>
+                  </div>
+                  <span class="dashboard-page__progress-item-date">
+                    Kayıt tarihi: {{ item.enrolledAt | date: 'dd.MM.yyyy' }}
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        <div class="dashboard-page__discover">
+          <div class="dashboard-page__discover-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+          </div>
+          <p>Yeni kurslar keşfetmek için <a routerLink="/kurslar">kurslar</a> sayfasını ziyaret edebilirsiniz.</p>
+          <a class="dashboard-page__discover-button" routerLink="/kurslar">Kursları Keşfet</a>
+        </div>
+      </div>
+
+      <div class="dashboard-page__activity-card">
+        <div class="dashboard-page__card-header">
+          <h3>İstatistik Özeti</h3>
+          <a class="dashboard-page__card-link" routerLink="/istatistiklerim">Detaylı Gör</a>
+        </div>
+
+        <div class="dashboard-page__stats-overview">
+          <div class="dashboard-page__stats-overview-item">
+            <span class="dashboard-page__stats-overview-value">{{ participantStatsOverview().courseCount }}</span>
+            <span class="dashboard-page__stats-overview-label">Katıldığım Kurs</span>
+          </div>
+          <div class="dashboard-page__stats-overview-item">
+            <span class="dashboard-page__stats-overview-value">%{{ participantStatsOverview().averageAttendanceRate }}</span>
+            <span class="dashboard-page__stats-overview-label">Ortalama Katılım Oranı</span>
+          </div>
+          <div class="dashboard-page__stats-overview-item">
+            <span class="dashboard-page__stats-overview-value">%{{ participantStatsOverview().examSuccessRate }}</span>
+            <span class="dashboard-page__stats-overview-label">Sınav Başarı Oranı</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="dashboard-page__kpi-grid">
+      @if (currentRole() === UserRole.EgitimYoneticisi) {
+        @for (kpi of adminKpis(); track kpi.label) {
+          <ng-container *ngTemplateOutlet="kpiCard; context: { $implicit: kpi }" />
+        }
+      } @else {
+        @for (kpi of instructorKpis(); track kpi.label) {
+          <ng-container *ngTemplateOutlet="kpiCard; context: { $implicit: kpi }" />
+        }
+      }
+    </div>
+
+    @if (currentRole() === UserRole.EgitimYoneticisi) {
+      <div class="dashboard-page__activity">
+        <h3>Son Aktiviteler</h3>
+        @if (recentActivity().length === 0) {
+          <p class="dashboard-page__activity-empty">Henüz bir işlem kaydı yok.</p>
+        } @else {
+          <ul class="dashboard-page__activity-list">
+            @for (entry of recentActivity(); track entry.id) {
+              <li>
+                <span class="dashboard-page__activity-desc">{{ entry.description }}</span>
+                <span class="dashboard-page__activity-time">{{ formatRelativeTime(entry.occurredAt) }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+
+    @if (currentRole() === UserRole.Egitmen) {
+      @if (instructorUpcomingActivities().length > 0) {
+        <div class="dashboard-page__upcoming-card">
+          <div class="dashboard-page__card-header">
+            <h3>Yaklaşan Aktiviteler</h3>
+          </div>
+          <div class="dashboard-page__upcoming-list">
+            @for (item of instructorUpcomingActivities(); track item.id) {
+              <div class="dashboard-page__upcoming-item">
+                <div class="dashboard-page__upcoming-date">
+                  <span class="dashboard-page__upcoming-day">{{ item.date | date: 'dd' }}</span>
+                  <span class="dashboard-page__upcoming-month">{{ item.date | date: 'MMM' }}</span>
+                </div>
+                <div class="dashboard-page__upcoming-body">
+                  <span class="dashboard-page__upcoming-title">
+                    <span
+                      class="dashboard-page__upcoming-type"
+                      [class.dashboard-page__upcoming-type--sinav]="item.type === 'sinav'"
+                    >
+                      {{ item.type === 'sinav' ? 'Sınav' : 'Ders' }}
+                    </span>
+                    {{ item.title }}
+                  </span>
+                  <span class="dashboard-page__upcoming-sub">{{ item.courseTitle }}</span>
+                </div>
+                <span class="dashboard-page__upcoming-days-left">
+                  @if (item.daysLeft === 0) {
+                    Bugün
+                  } @else if (item.daysLeft === 1) {
+                    Yarın
+                  } @else {
+                    {{ item.daysLeft }} gün sonra
+                  }
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="dashboard-page__activity-card">
+        <div class="dashboard-page__card-header">
+          <h3>İstatistik Özeti</h3>
+          <a class="dashboard-page__card-link" routerLink="/istatistiklerim">Detaylı Gör</a>
+        </div>
+
+        <div class="dashboard-page__stats-overview">
+          <div class="dashboard-page__stats-overview-item">
+            <span class="dashboard-page__stats-overview-value">{{ instructorStatsOverview().courseCount }}</span>
+            <span class="dashboard-page__stats-overview-label">Verdiğim Kurs</span>
+          </div>
+          <div class="dashboard-page__stats-overview-item">
+            <span class="dashboard-page__stats-overview-value">%{{ instructorStatsOverview().averageAttendanceRate }}</span>
+            <span class="dashboard-page__stats-overview-label">Öğrenci Katılım Oranı</span>
+          </div>
+          <div class="dashboard-page__stats-overview-item">
+            <span class="dashboard-page__stats-overview-value">%{{ instructorStatsOverview().examSuccessRate }}</span>
+            <span class="dashboard-page__stats-overview-label">Öğrenci Sınav Başarı Oranı</span>
+          </div>
+        </div>
+      </div>
+    }
+  }
+</div>
+
+<ng-template #kpiCard let-kpi>
+  <div
+    class="dashboard-page__kpi-card"
+    [class]="'dashboard-page__kpi-card--' + kpi.icon"
+    [class.dashboard-page__kpi-card--clickable]="!!kpi.viewAllPath"
+    (click)="navigateTo(kpi.viewAllPath)"
+  >
+    <div class="dashboard-page__kpi-icon">
+      <ng-container *ngTemplateOutlet="iconSvg; context: { $implicit: kpi.icon }" />
+    </div>
+
+    <span class="dashboard-page__kpi-value">{{ kpi.value }}</span>
+    <span class="dashboard-page__kpi-label">{{ kpi.label }}</span>
+
+    @if (kpi.previewItems) {
+      <span class="dashboard-page__kpi-hint" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </span>
+
+      <div class="dashboard-page__kpi-preview">
+        <div class="dashboard-page__kpi-preview-header">
+          <span>{{ kpi.label }}</span>
+          @if (kpi.previewItems.length > 0) {
+            <span class="dashboard-page__kpi-preview-count">{{ kpi.previewItems.length }}</span>
+          }
+        </div>
+        @if (kpi.previewItems.length === 0) {
+          <p class="dashboard-page__kpi-preview-empty">{{ kpi.previewEmptyText }}</p>
+        } @else {
+          <ul>
+            @for (item of kpi.previewItems; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  </div>
+</ng-template>
+
+<ng-template #iconSvg let-icon>
+  @switch (icon) {
+    @case ('course') {
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+      </svg>
+    }
+    @case ('exam') {
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="3" width="14" height="18" rx="2" />
+        <path d="M9 3v2a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V3" />
+        <path d="m9 13 2 2 4-4" />
+      </svg>
+    }
+    @case ('certificate') {
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="5" />
+        <path d="M8.5 12.5 7 21l5-3 5 3-1.5-8.5" />
+      </svg>
+    }
+    @case ('people') {
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
+    }
+    @case ('instructor') {
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </svg>
+    }
+    @case ('check') {
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+    }
+    @case ('alert') {
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+        <line x1="12" y1="9" x2="12" y2="13" />
+        <line x1="12" y1="17" x2="12.01" y2="17" />
+      </svg>
+    }
+  }
+</ng-template>
+
+<ng-template #participantKpiCard let-kpi>
+  <div
+    class="dashboard-page__kpi-card dashboard-page__kpi-card--static"
+    [class]="'dashboard-page__kpi-card--' + kpi.icon"
+    [class.dashboard-page__kpi-card--linkable]="!!kpi.viewAllPath"
+    (click)="navigateTo(kpi.viewAllPath)"
+  >
+    <div class="dashboard-page__kpi-top">
+      <div class="dashboard-page__kpi-icon">
+        <ng-container *ngTemplateOutlet="iconSvg; context: { $implicit: kpi.icon }" />
+      </div>
+      <span class="dashboard-page__kpi-title">{{ kpi.label }}</span>
+      @if (kpi.viewAllPath) {
+        <span class="dashboard-page__kpi-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </span>
+      }
+    </div>
+
+    <span class="dashboard-page__kpi-value">{{ kpi.value }}</span>
+    <span class="dashboard-page__kpi-subtitle">{{ kpi.subtitle }}</span>
+  </div>
+</ng-template>

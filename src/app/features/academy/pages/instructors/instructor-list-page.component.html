@@ -1,0 +1,89 @@
+<div class="instructor-list-page">
+  <div class="instructor-list-page__header">
+    <h2>Eğitmenler</h2>
+    <a class="instructor-list-page__new-button" routerLink="/egitmenler/yeni">Yeni Eğitmen</a>
+  </div>
+
+  <div class="instructor-list-page__filters">
+    <input
+      type="text"
+      class="instructor-list-page__search"
+      placeholder="İsim veya e-postaya göre ara..."
+      [formControl]="searchControl"
+    />
+    <app-filter-select [formControl]="statusControl" [options]="statusOptions" placeholder="Tüm Durumlar" />
+    <app-filter-select [formControl]="sortControl" [options]="sortOptions" placeholder="Sırala" />
+  </div>
+
+  @if (errorMessage()) {
+    <div class="instructor-list-page__error">{{ errorMessage() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="instructor-list-page__status">Yükleniyor...</div>
+  } @else if (!result() || result()!.total === 0) {
+    <div class="instructor-list-page__status">Henüz hiç eğitmen eklenmedi.</div>
+  } @else {
+    <div class="instructor-list-page__grid">
+      @for (instructor of result()!.items; track instructor.id) {
+        <div class="instructor-list-page__card">
+          <a class="instructor-list-page__card-link" [routerLink]="['/egitmenler', instructor.id]">
+            <div class="instructor-list-page__card-top">
+              <span class="instructor-list-page__avatar">{{ instructor.fullName.charAt(0) }}</span>
+              <span
+                class="instructor-list-page__badge"
+                [class.instructor-list-page__badge--active]="instructor.active"
+                [class.instructor-list-page__badge--inactive]="!instructor.active"
+              >
+                {{ instructor.active ? 'Aktif' : 'Pasif' }}
+              </span>
+            </div>
+
+            <h3 class="instructor-list-page__card-title">{{ instructor.fullName }}</h3>
+            <p class="instructor-list-page__card-email">{{ instructor.email }}</p>
+
+            @if (instructor.expertiseAreas.length > 0) {
+              <div class="instructor-list-page__tags">
+                @for (area of instructor.expertiseAreas; track area) {
+                  <span class="instructor-list-page__tag">{{ area }}</span>
+                }
+              </div>
+            }
+
+            <div class="instructor-list-page__card-meta">
+              <span>{{ courseCount(instructor) }} kurs</span>
+            </div>
+          </a>
+
+          <div class="instructor-list-page__card-actions">
+            <a class="instructor-list-page__edit-button" [routerLink]="['/egitmenler', instructor.id, 'duzenle']">
+              Düzenle
+            </a>
+            <button
+              type="button"
+              class="instructor-list-page__delete-button"
+              [disabled]="deletingIds().has(instructor.id)"
+              (click)="deleteInstructor(instructor)"
+            >
+              Sil
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="instructor-list-page__pagination">
+      <span class="instructor-list-page__pagination-info">
+        Sayfa {{ result()!.page }} / {{ totalPages() }} ({{ result()!.total }} kayıt)
+      </span>
+      <div class="instructor-list-page__pagination-actions">
+        <button type="button" [disabled]="result()!.page <= 1" (click)="onPageChange(result()!.page - 1)">
+          Önceki
+        </button>
+        <button type="button" [disabled]="result()!.page >= totalPages()" (click)="onPageChange(result()!.page + 1)">
+          Sonraki
+        </button>
+      </div>
+    </div>
+  }
+</div>

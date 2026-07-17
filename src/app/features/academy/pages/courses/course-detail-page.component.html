@@ -1,0 +1,514 @@
+<div class="course-detail-page">
+  @if (loading()) {
+    <div class="course-detail-page__status">Yükleniyor...</div>
+  } @else if (!course()) {
+    <div class="course-detail-page__status">Kurs bulunamadı.</div>
+  } @else {
+    <div class="course-detail-page__header">
+      <div>
+        <h2>{{ course()!.title }}</h2>
+        <p class="course-detail-page__description">{{ course()!.description }}</p>
+      </div>
+      <div *appHasRole="MANAGER_ROLES" class="course-detail-page__header-actions">
+        <a class="course-detail-page__edit-button" [routerLink]="['/kurslar', courseId, 'duzenle']">
+          Kursu Düzenle
+        </a>
+        <button type="button" class="course-detail-page__delete-button" (click)="deleteCourse()">
+          Kursu Sil
+        </button>
+      </div>
+
+      @if (isParticipant() && course()!.status === CourseStatus.Yayinda) {
+        <div class="course-detail-page__header-actions">
+          @if (myEnrollment()?.status === EnrollmentStatus.Beklemede) {
+            <span class="course-detail-page__join-pending">Onay Bekleniyor</span>
+            <button
+              type="button"
+              class="course-detail-page__delete-button"
+              [disabled]="withdrawingJoinRequest()"
+              (click)="withdrawJoinRequest()"
+            >
+              Talebi Geri Çek
+            </button>
+          } @else if (canJoinCourse()) {
+            <button
+              type="button"
+              class="course-detail-page__join-button"
+              [disabled]="joiningCourse()"
+              (click)="joinCourse()"
+            >
+              Kursa Katıl
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="course-detail-page__tabs">
+      <button
+        type="button"
+        class="course-detail-page__tab"
+        [class.course-detail-page__tab--active]="activeTab() === 'genel'"
+        (click)="selectTab('genel')"
+      >
+        Genel Bilgi
+      </button>
+      <button
+        type="button"
+        class="course-detail-page__tab"
+        [class.course-detail-page__tab--active]="activeTab() === 'moduller'"
+        (click)="selectTab('moduller')"
+      >
+        Modüller
+      </button>
+      <button
+        *appHasRole="STAFF_ROLES"
+        type="button"
+        class="course-detail-page__tab"
+        [class.course-detail-page__tab--active]="activeTab() === 'katilimcilar'"
+        (click)="selectTab('katilimcilar')"
+      >
+        Katılımcılar
+      </button>
+      <button
+        *appHasRole="STAFF_ROLES"
+        type="button"
+        class="course-detail-page__tab"
+        [class.course-detail-page__tab--active]="activeTab() === 'katilim'"
+        (click)="selectTab('katilim')"
+      >
+        Katılım
+      </button>
+      <button
+        type="button"
+        class="course-detail-page__tab"
+        [class.course-detail-page__tab--active]="activeTab() === 'sinavlar'"
+        (click)="selectTab('sinavlar')"
+      >
+        Sınavlar
+      </button>
+      <button
+        type="button"
+        class="course-detail-page__tab"
+        [class.course-detail-page__tab--active]="activeTab() === 'sonuclar'"
+        (click)="selectTab('sonuclar')"
+      >
+        Sonuçlar
+      </button>
+    </div>
+
+    <div class="course-detail-page__tab-content">
+      @switch (activeTab()) {
+        @case ('genel') {
+          <div class="course-detail-page__info-grid">
+            <div class="course-detail-page__info-item">
+              <span class="course-detail-page__info-label">Durum</span>
+              <span
+                class="course-detail-page__badge"
+                [class]="'course-detail-page__badge--' + COURSE_STATUS_MODIFIERS[course()!.status]"
+              >
+                {{ COURSE_STATUS_LABELS[course()!.status] }}
+              </span>
+            </div>
+            <div class="course-detail-page__info-item">
+              <span class="course-detail-page__info-label">Kategori</span>
+              <span>{{ course()!.category }}{{ course()!.subCategory ? ' / ' + course()!.subCategory : '' }}</span>
+            </div>
+            <div class="course-detail-page__info-item">
+              <span class="course-detail-page__info-label">Eğitmen</span>
+              <span>{{ instructorName(course()!.instructorId) }}</span>
+            </div>
+            <div class="course-detail-page__info-item">
+              <span class="course-detail-page__info-label">Tarih Aralığı</span>
+              <span>{{ course()!.startDate | date: 'dd.MM.yyyy' }} – {{ course()!.endDate | date: 'dd.MM.yyyy' }}</span>
+            </div>
+            <div class="course-detail-page__info-item">
+              <span class="course-detail-page__info-label">Kontenjan</span>
+              <span>{{ course()!.capacity }} kişi</span>
+            </div>
+            <div class="course-detail-page__info-item">
+              <span class="course-detail-page__info-label">Geçme Notu</span>
+              <span>{{ course()!.passingScore }}</span>
+            </div>
+            <div class="course-detail-page__info-item">
+              <span class="course-detail-page__info-label">Min. Katılım Oranı</span>
+              <span>%{{ course()!.minAttendanceRate }}</span>
+            </div>
+          </div>
+
+          @if (learningOutcomes().length > 0) {
+            <div class="course-detail-page__genel-section">
+              <h4>Bu Kursta Öğrenecekleriniz</h4>
+              <ul class="course-detail-page__outcome-list">
+                @for (item of learningOutcomes(); track item) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            </div>
+          }
+
+          @if (requiredTools().length > 0) {
+            <div class="course-detail-page__genel-section">
+              <h4>Gerekli Araç ve Gereçler</h4>
+              <ul class="course-detail-page__tool-list">
+                @for (item of requiredTools(); track item) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            </div>
+          }
+
+          @if (faqs().length > 0) {
+            <div class="course-detail-page__genel-section">
+              <h4>Sıkça Sorulan Sorular</h4>
+              <div class="course-detail-page__faq-list">
+                @for (faq of faqs(); track $index) {
+                  <div
+                    class="course-detail-page__faq-item"
+                    [class.course-detail-page__faq-item--open]="openFaqIndex() === $index"
+                  >
+                    <button type="button" class="course-detail-page__faq-question" (click)="toggleFaq($index)">
+                      {{ faq.question }}
+                    </button>
+                    @if (openFaqIndex() === $index) {
+                      <p class="course-detail-page__faq-answer">{{ faq.answer }}</p>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        }
+
+        @case ('moduller') {
+          <div class="course-detail-page__section-header">
+            <a
+              *appHasRole="STAFF_ROLES"
+              class="course-detail-page__add-link"
+              [routerLink]="['/moduller/yeni']"
+              [queryParams]="{ courseId: courseId }"
+            >
+              Yeni Modül Ekle
+            </a>
+          </div>
+
+          @if (pendingModuleCreationRequests().length > 0) {
+            <div class="course-detail-page__pending-requests">
+              <h4>Onay Bekleyen Yeni Modül Talepleri</h4>
+              @for (request of pendingModuleCreationRequests(); track request.id) {
+                <div class="course-detail-page__pending-request-item">
+                  <span>{{ request.proposedData!.title }}</span>
+                  <button
+                    type="button"
+                    class="course-detail-page__delete-button"
+                    [disabled]="withdrawingModuleRequestIds().has(request.id)"
+                    (click)="withdrawModuleRequest(request)"
+                  >
+                    Talebi Geri Çek
+                  </button>
+                </div>
+              }
+            </div>
+          }
+
+          @if (modules().length === 0) {
+            <p>Bu kursa henüz modül eklenmedi.</p>
+          } @else {
+            <div class="course-detail-page__module-grid">
+              @for (module of modules(); track module.id) {
+                <div class="course-detail-page__module-card">
+                  <div class="course-detail-page__module-card-top">
+                    <span class="course-detail-page__module-order">{{ module.order }}. Modül</span>
+                    <span
+                      class="course-detail-page__badge"
+                      [class]="'course-detail-page__badge--' + MODULE_STATUS_MODIFIERS[module.status]"
+                    >
+                      {{ MODULE_STATUS_LABELS[module.status] }}
+                    </span>
+                  </div>
+                  <h4 class="course-detail-page__module-title">{{ module.title }}</h4>
+                  <p class="course-detail-page__module-desc">{{ module.description }}</p>
+                  <div class="course-detail-page__module-footer">
+                    <div class="course-detail-page__module-meta">
+                      <span class="course-detail-page__module-date">{{ module.lessonDate | date: 'dd.MM.yyyy' }}</span>
+                      <span class="course-detail-page__module-duration">{{ module.durationMinutes }} dk</span>
+                    </div>
+                    <div *appHasRole="STAFF_ROLES" class="course-detail-page__row-actions">
+                      @if (pendingModuleRequestByModuleId().get(module.id); as pendingRequest) {
+                        <span class="course-detail-page__join-pending">
+                          {{ CHANGE_TYPE_LABELS[pendingRequest.changeType] }} Onay Bekliyor
+                        </span>
+                        <button
+                          type="button"
+                          [disabled]="withdrawingModuleRequestIds().has(pendingRequest.id)"
+                          (click)="withdrawModuleRequest(pendingRequest)"
+                        >
+                          Geri Çek
+                        </button>
+                      } @else {
+                        <a [routerLink]="['/moduller', module.id, 'duzenle']">Düzenle</a>
+                        <button type="button" (click)="deleteModule(module)">Sil</button>
+                      }
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        }
+
+        @case ('katilimcilar') {
+          <ng-container *appHasRole="STAFF_ROLES">
+            @if (isManager()) {
+              <div class="course-detail-page__enroll-form">
+                <select (change)="selectedParticipantId.set($any($event.target).value)">
+                  <option value="" disabled selected>Katılımcı seçin</option>
+                  @for (participant of availableParticipants; track participant.id) {
+                    <option [value]="participant.id">{{ participant.fullName }}</option>
+                  }
+                </select>
+                <button type="button" (click)="enrollParticipant()">Kursa Kaydet</button>
+              </div>
+            }
+
+            @if (enrollments().length === 0) {
+              <p>Bu kursa henüz kimse kaydedilmedi.</p>
+            } @else {
+              <table class="course-detail-page__data-table">
+                <thead>
+                  <tr>
+                    <th>Katılımcı</th>
+                    <th>Durum</th>
+                    <th>Kayıt Tarihi</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (enrollment of pagedEnrollments(); track enrollment.id) {
+                    <tr>
+                      <td>{{ participantName(enrollment.participantId) }}</td>
+                      <td>{{ ENROLLMENT_STATUS_LABELS[enrollment.status] }}</td>
+                      <td>{{ enrollment.enrolledAt | date: 'dd.MM.yyyy' }}</td>
+                      <td class="course-detail-page__row-actions">
+                        @if (enrollment.status === EnrollmentStatus.Beklemede) {
+                          <a class="course-detail-page__pending-hint" routerLink="/bekleyen-onaylar">
+                            Bekleyen Onaylar'da karar ver
+                          </a>
+                        }
+                        @if (isManager()) {
+                          <button type="button" class="course-detail-page__delete-button" (click)="deleteEnrollment(enrollment)">
+                            Sil
+                          </button>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+
+              <div class="course-detail-page__pagination">
+                <span class="course-detail-page__pagination-info">
+                  Sayfa {{ currentEnrollmentPage() }} / {{ enrollmentTotalPages() }} ({{ enrollments().length }} kayıt)
+                </span>
+                <div class="course-detail-page__pagination-actions">
+                  <button
+                    type="button"
+                    [disabled]="currentEnrollmentPage() <= 1"
+                    (click)="onEnrollmentPageChange(currentEnrollmentPage() - 1)"
+                  >
+                    Önceki
+                  </button>
+                  <button
+                    type="button"
+                    [disabled]="currentEnrollmentPage() >= enrollmentTotalPages()"
+                    (click)="onEnrollmentPageChange(currentEnrollmentPage() + 1)"
+                  >
+                    Sonraki
+                  </button>
+                </div>
+              </div>
+            }
+          </ng-container>
+        }
+
+        @case ('katilim') {
+          <ng-container *appHasRole="STAFF_ROLES">
+            @if (modules().length === 0) {
+              <p>Katılım işaretleyebilmek için önce bu kursa bir modül eklemelisiniz.</p>
+            } @else if (enrolledParticipants().length === 0) {
+              <p>Bu kursa henüz kimse kaydedilmedi.</p>
+            } @else {
+              <div class="course-detail-page__attendance-toolbar">
+                <label class="course-detail-page__module-select">
+                  <span>Modül</span>
+                  <app-filter-select
+                    [options]="moduleOptions()"
+                    placeholder="Modül seçin"
+                    [value]="selectedModuleId()"
+                    (valueChange)="onModuleChange($event)"
+                  />
+                </label>
+                @if (selectedModule(); as module) {
+                  <span class="course-detail-page__attendance-date">
+                    Ders Tarihi: {{ formatLessonDate(module.lessonDate) }}
+                  </span>
+                }
+                <span class="course-detail-page__attendance-summary">
+                  {{ pendingAttendance().size }}/{{ enrolledParticipants().length }} katılımcı işaretlendi
+                </span>
+              </div>
+
+              @if (selectedModule(); as module) {
+                @if (isModuleUpcoming(module)) {
+                  <div class="course-detail-page__attendance-info">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="8" x2="12" y2="12" />
+                      <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    <span>
+                      Bu dersin tarihi henüz gelmedi ({{ formatLessonDate(module.lessonDate) }}) —
+                      katılım, ders tarihinden sonra girilebilir.
+                    </span>
+                  </div>
+                } @else if (isModulePendingAttendance(module)) {
+                  <div class="course-detail-page__attendance-alert">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                      <line x1="12" y1="9" x2="12" y2="13" />
+                      <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+                    <span>
+                      Bu dersin tarihi geçti ({{ formatLessonDate(module.lessonDate) }}) —
+                      {{ missingAttendanceCount() }} katılımcı için katılım girilmedi. Katılım girmeniz zorunludur.
+                    </span>
+                  </div>
+                }
+              }
+
+              <div class="course-detail-page__attendance-list">
+                @for (participant of enrolledParticipants(); track participant.id) {
+                  <div
+                    class="course-detail-page__attendance-row"
+                    [class.course-detail-page__attendance-row--pending]="
+                      selectedModule() &&
+                      isModulePendingAttendance(selectedModule()!) &&
+                      !pendingAttendance().get(participant.id)
+                    "
+                  >
+                    <span class="course-detail-page__attendance-name">{{ participant.fullName }}</span>
+
+                    <div class="course-detail-page__attendance-options">
+                      @for (status of attendanceStatusOptions; track status) {
+                        <button
+                          type="button"
+                          class="course-detail-page__attendance-pill"
+                          [class]="'course-detail-page__attendance-pill--' + ATTENDANCE_STATUS_MODIFIERS[status]"
+                          [class.course-detail-page__attendance-pill--active]="pendingAttendance().get(participant.id) === status"
+                          [disabled]="selectedModule() && isModuleUpcoming(selectedModule()!)"
+                          (click)="markAttendance(participant.id, status)"
+                        >
+                          {{ ATTENDANCE_STATUS_LABELS[status] }}
+                        </button>
+                      }
+                    </div>
+
+                    @if (hasExistingRecord(participant.id)) {
+                      <button
+                        type="button"
+                        class="course-detail-page__attendance-clear"
+                        (click)="deleteAttendance(participant.id)"
+                      >
+                        Sil
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </ng-container>
+        }
+
+        @case ('sinavlar') {
+          <div class="course-detail-page__section-header">
+            <a
+              *appHasRole="STAFF_ROLES"
+              class="course-detail-page__add-link"
+              [routerLink]="['/sinavlar/yeni']"
+              [queryParams]="{ courseId: courseId }"
+            >
+              Yeni Sınav Ekle
+            </a>
+          </div>
+
+          @if (exams().length === 0) {
+            <p>Bu kursa henüz sınav eklenmedi.</p>
+          } @else {
+            <table class="course-detail-page__data-table">
+              <thead>
+                <tr>
+                  <th>Sınav Adı</th>
+                  <th>Tarih</th>
+                  <th>Süre (dk)</th>
+                  <th>Soru Sayısı</th>
+                  <th>Durum</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (exam of exams(); track exam.id) {
+                  <tr>
+                    <td>{{ exam.title }}</td>
+                    <td>{{ exam.examDate | date: 'dd.MM.yyyy' }}</td>
+                    <td>{{ exam.durationMinutes }}</td>
+                    <td>{{ exam.questionIds.length }}</td>
+                    <td>{{ EXAM_STATUS_LABELS[exam.status] }}</td>
+                    <td class="course-detail-page__row-actions">
+                      <a *appHasRole="STAFF_ROLES" [routerLink]="['/sinavlar', exam.id, 'sorular']">Sorular</a>
+                      <a *appHasRole="STAFF_ROLES" [routerLink]="['/sinavlar', exam.id, 'duzenle']">Düzenle</a>
+                      @if (isManager() && exam.status === ExamStatus.Taslak) {
+                        <button type="button" class="course-detail-page__publish-button" (click)="publishExam(exam)">
+                          Yayınla
+                        </button>
+                      }
+                      <button *appHasRole="STAFF_ROLES" type="button" (click)="deleteExam(exam)">Sil</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        }
+
+        @case ('sonuclar') {
+          @if (resultRows().length === 0) {
+            <p>Bu kurs için henüz girilmiş bir sınav sonucu yok.</p>
+          } @else {
+            <table class="course-detail-page__data-table">
+              <thead>
+                <tr>
+                  <th>Katılımcı</th>
+                  <th>Sınav</th>
+                  <th>Net Puan</th>
+                  <th>Sonuç</th>
+                  <th>Tarih</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of resultRows(); track row.participantName + row.examTitle + row.completedAt) {
+                  <tr>
+                    <td>{{ row.participantName }}</td>
+                    <td>{{ row.examTitle }}</td>
+                    <td>{{ row.netScore }}</td>
+                    <td>{{ row.passed ? 'Geçti' : 'Kaldı' }}</td>
+                    <td>{{ row.completedAt | date: 'dd.MM.yyyy' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        }
+      }
+    </div>
+  }
+</div>

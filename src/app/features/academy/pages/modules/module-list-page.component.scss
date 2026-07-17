@@ -1,0 +1,237 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.module-list-page {
+  &__header {
+    @include flex-center($space-2);
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-bottom: $space-4;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+  }
+
+  &__search {
+    padding: $space-2 $space-3;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    font-size: $font-size-sm;
+    width: 280px;
+
+    &:focus {
+      outline: none;
+      border-color: $color-primary;
+    }
+
+    @include responsive(mobile) {
+      width: 100%;
+    }
+  }
+
+  &__new-button {
+    padding: $space-2 $space-4;
+    background: $color-primary;
+    color: $color-surface;
+    border-radius: $radius-sm;
+    font-size: $font-size-sm;
+    font-weight: 500;
+
+    &:hover {
+      background: $color-primary-dark;
+      text-decoration: none;
+    }
+  }
+
+  &__error {
+    padding: $space-3;
+    margin-bottom: $space-3;
+    background: rgba($color-danger, 0.1);
+    color: $color-danger;
+    border-radius: $radius-sm;
+    font-size: $font-size-sm;
+  }
+
+  &__status {
+    padding: $space-6 $space-4;
+    text-align: center;
+    color: $color-text-muted;
+    font-size: $font-size-sm;
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: $space-4;
+    margin-bottom: $space-4;
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-lg;
+    box-shadow: $shadow-sm;
+    padding: $space-4;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: $shadow-md;
+    }
+  }
+
+  &__card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+    margin-bottom: $space-2;
+  }
+
+  &__order {
+    font-size: $font-size-sm;
+    font-weight: 600;
+    color: $color-text-muted;
+  }
+
+  &__badge {
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+
+    &--taslak {
+      background: rgba($color-text-muted, 0.14);
+      color: $color-text-muted;
+    }
+    &--yayinda {
+      background: rgba($color-success, 0.14);
+      color: $color-success;
+    }
+    &--pasif {
+      background: rgba($color-danger, 0.1);
+      color: $color-danger;
+    }
+  }
+
+  &__card-title {
+    font-size: $font-size-lg;
+    font-weight: 700;
+    color: $color-text;
+    margin-bottom: $space-1;
+  }
+
+  &__card-desc {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    margin-bottom: $space-2;
+    flex-grow: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  &__course-link {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: $font-size-sm;
+    color: $color-primary;
+    background: rgba($color-primary, 0.08);
+    border-radius: $radius-sm;
+    padding: 2px $space-2;
+    margin-bottom: $space-2;
+
+    &:hover {
+      background: rgba($color-primary, 0.14);
+      text-decoration: none;
+    }
+  }
+
+  &__card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+    padding-top: $space-2;
+    border-top: 1px solid $color-border;
+  }
+
+  &__card-meta {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+  }
+
+  &__lesson-date {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+
+    &::after {
+      content: '·';
+      margin-left: $space-2;
+      color: $color-border;
+    }
+  }
+
+  &__duration {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+  }
+
+  &__row-actions {
+    display: flex;
+    gap: $space-3;
+  }
+
+  &__row-actions a {
+    font-size: $font-size-sm;
+    color: $color-primary;
+  }
+
+  &__pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+    align-items: center;
+    justify-content: space-between;
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+  }
+
+  &__pagination-actions {
+    display: flex;
+    gap: $space-2;
+
+    button {
+      padding: $space-1 $space-3;
+      border: 1px solid $color-border;
+      border-radius: $radius-sm;
+      background: $color-surface;
+      font-size: $font-size-sm;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        border-color: $color-primary;
+        color: $color-primary;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+  }
+}

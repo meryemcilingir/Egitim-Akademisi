@@ -1,0 +1,186 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.course-form-page {
+  max-width: 720px;
+
+  &__error {
+    padding: $space-3;
+    margin-bottom: $space-3;
+    background: rgba($color-danger, 0.1);
+    color: $color-danger;
+    border-radius: $radius-sm;
+    font-size: $font-size-sm;
+  }
+
+  &__form {
+    @include card;
+    padding: $space-5;
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+  }
+
+  &__section-title {
+    font-size: $font-size-sm;
+    font-weight: 600;
+    color: $color-text-muted;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding-bottom: $space-2;
+    border-bottom: 1px solid $color-border;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $space-3;
+
+    @include responsive(mobile) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: $space-1;
+    font-size: $font-size-sm;
+    color: $color-text;
+
+    input,
+    textarea,
+    select {
+      padding: $space-2 $space-3;
+      border: 1px solid $color-border;
+      border-radius: $radius-sm;
+      font-family: inherit;
+      font-size: $font-size-base;
+      transition: border-color 0.15s ease;
+
+      &:focus {
+        outline: none;
+        border-color: $color-primary;
+      }
+    }
+
+    small {
+      color: $color-danger;
+    }
+  }
+
+  &__array {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+  }
+
+  &__array-row {
+    display: flex;
+    gap: $space-2;
+    align-items: center;
+
+    input {
+      flex: 1;
+      padding: $space-2 $space-3;
+      border: 1px solid $color-border;
+      border-radius: $radius-sm;
+      font-family: inherit;
+      font-size: $font-size-base;
+
+      &:focus {
+        outline: none;
+        border-color: $color-primary;
+      }
+    }
+  }
+
+  &__faq-row {
+    display: flex;
+    gap: $space-2;
+    align-items: flex-start;
+  }
+
+  &__faq-inputs {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+
+    input,
+    textarea {
+      padding: $space-2 $space-3;
+      border: 1px solid $color-border;
+      border-radius: $radius-sm;
+      font-family: inherit;
+      font-size: $font-size-base;
+
+      &:focus {
+        outline: none;
+        border-color: $color-primary;
+      }
+    }
+  }
+
+  &__array-remove {
+    flex-shrink: 0;
+    padding: $space-2 $space-3;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    background: $color-surface;
+    color: $color-danger;
+    font-size: $font-size-sm;
+    cursor: pointer;
+    white-space: nowrap;
+
+    &:hover {
+      background: rgba($color-danger, 0.08);
+      border-color: $color-danger;
+    }
+  }
+
+  &__array-add {
+    align-self: flex-start;
+    padding: $space-2 $space-4;
+    border: 1px dashed $color-border;
+    border-radius: $radius-sm;
+    background: none;
+    color: $color-primary;
+    font-size: $font-size-sm;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba($color-primary, 0.06);
+      border-color: $color-primary;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: $space-3;
+    border-top: 1px solid $color-border;
+
+    button {
+      padding: $space-2 $space-5;
+      background: $color-primary;
+      color: $color-surface;
+      border: none;
+      border-radius: $radius-sm;
+      font-size: $font-size-sm;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease;
+
+      &:hover:not(:disabled) {
+        background: $color-primary-dark;
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
+  }
+}

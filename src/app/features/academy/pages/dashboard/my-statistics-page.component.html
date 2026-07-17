@@ -1,0 +1,75 @@
+<div class="my-statistics-page">
+  <h2>İstatistiklerim</h2>
+  <p class="my-statistics-page__subtitle">
+    {{
+      isInstructor()
+        ? 'Verdiğiniz kurslar, öğrencilerinizin katılım oranı ve sınav başarısına dair genel bakış.'
+        : 'Katıldığınız kurslar, katılım oranınız ve sınav başarınıza dair genel bakış.'
+    }}
+  </p>
+
+  @if (loading()) {
+    <p>Yükleniyor...</p>
+  } @else {
+    <div class="my-statistics-page__summary">
+      <div class="my-statistics-page__stat-card">
+        <span class="my-statistics-page__stat-value">{{ totalCourseCount() }}</span>
+        <span class="my-statistics-page__stat-label">{{ courseCountLabel() }}</span>
+      </div>
+
+      <div class="my-statistics-page__stat-card my-statistics-page__stat-card--donut">
+        <svg viewBox="0 0 96 96" class="my-statistics-page__donut">
+          <circle cx="48" cy="48" r="42" class="my-statistics-page__donut-track" />
+          <circle
+            cx="48"
+            cy="48"
+            r="42"
+            class="my-statistics-page__donut-fill my-statistics-page__donut-fill--attendance"
+            [attr.stroke-dasharray]="donutCircumference"
+            [attr.stroke-dashoffset]="attendanceDonutOffset()"
+          />
+          <text x="48" y="52" text-anchor="middle" class="my-statistics-page__donut-text">%{{ averageAttendanceRate() }}</text>
+        </svg>
+        <span class="my-statistics-page__stat-label">{{ attendanceLabel() }}</span>
+      </div>
+
+      <div class="my-statistics-page__stat-card my-statistics-page__stat-card--donut">
+        <svg viewBox="0 0 96 96" class="my-statistics-page__donut">
+          <circle cx="48" cy="48" r="42" class="my-statistics-page__donut-track" />
+          <circle
+            cx="48"
+            cy="48"
+            r="42"
+            class="my-statistics-page__donut-fill my-statistics-page__donut-fill--success"
+            [attr.stroke-dasharray]="donutCircumference"
+            [attr.stroke-dashoffset]="successDonutOffset()"
+          />
+          <text x="48" y="52" text-anchor="middle" class="my-statistics-page__donut-text">%{{ examSuccessRate() }}</text>
+        </svg>
+        <span class="my-statistics-page__stat-label">{{ successLabel() }} ({{ examPassedCount() }}/{{ examTotal() }})</span>
+      </div>
+    </div>
+
+    <div class="my-statistics-page__chart-card">
+      <h3>Kurs Bazında Katılım Oranı</h3>
+
+      @if (attendanceRows().length === 0) {
+        <p class="my-statistics-page__empty">
+          {{ isInstructor() ? 'Henüz verdiğiniz bir kurs yok.' : 'Henüz bir kursa kayıtlı değilsiniz.' }}
+        </p>
+      } @else {
+        <div class="my-statistics-page__bar-list">
+          @for (row of attendanceRows(); track row.courseId) {
+            <div class="my-statistics-page__bar-row">
+              <span class="my-statistics-page__bar-label">{{ row.courseTitle }}</span>
+              <div class="my-statistics-page__bar-track">
+                <div class="my-statistics-page__bar-fill" [style.width.%]="row.attendanceRate"></div>
+              </div>
+              <span class="my-statistics-page__bar-value">%{{ row.attendanceRate }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

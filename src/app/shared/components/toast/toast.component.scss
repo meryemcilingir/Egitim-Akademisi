@@ -1,0 +1,50 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.toast-container {
+  position: fixed;
+  bottom: $space-5;
+  right: $space-5;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: $space-2;
+  max-width: 320px;
+  pointer-events: none;
+
+  .toast {
+    pointer-events: auto;
+  }
+
+  @include responsive(mobile) {
+    left: $space-3;
+    right: $space-3;
+    bottom: $space-3;
+    max-width: none;
+  }
+}
+
+.toast {
+  padding: $space-3 $space-4;
+  border-radius: $radius-sm;
+  font-size: $font-size-sm;
+  color: $color-surface;
+  cursor: pointer;
+  box-shadow: $shadow-md;
+
+  &--success {
+    background: $color-success;
+  }
+
+  &--error {
+    background: $color-danger;
+  }
+
+  &--info {
+    background: $color-info;
+  }
+
+  &--warning {
+    background: $color-warning;
+  }
+}

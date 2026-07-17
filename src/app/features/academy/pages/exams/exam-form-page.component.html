@@ -1,0 +1,64 @@
+<div class="exam-form-page">
+  <h2>{{ isEditMode ? 'Sınav Düzenle' : 'Yeni Sınav' }}</h2>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="exam-form-page__form">
+    <label class="exam-form-page__field">
+      <span>Kurs</span>
+      <select formControlName="courseId" [attr.disabled]="lockedCourseId() ? true : null">
+        <option value="" disabled>Seçiniz</option>
+        @for (course of courses(); track course.id) {
+          <option [value]="course.id">{{ course.title }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="exam-form-page__field">
+      <span>Sınav Adı</span>
+      <input type="text" formControlName="title" maxlength="100" />
+      @if (form.controls.title.invalid && form.controls.title.touched) {
+        <small>3-100 karakter arasında olmalı.</small>
+      }
+    </label>
+
+    <div class="exam-form-page__grid">
+      <label class="exam-form-page__field">
+        <span>Süre (dk)</span>
+        <input type="number" formControlName="durationMinutes" min="5" max="240" />
+      </label>
+
+      <label class="exam-form-page__field">
+        <span>Sınav Tarihi</span>
+        <input type="date" formControlName="examDate" />
+        @if (form.controls.examDate.invalid && form.controls.examDate.touched) {
+          <small>Sınav tarihi zorunludur.</small>
+        }
+      </label>
+
+      <label class="exam-form-page__field">
+        <span>Durum</span>
+        <select formControlName="status">
+          @for (status of statusOptions; track status) {
+            <option [value]="status">{{ status }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (isInstructor()) {
+      <p class="exam-form-page__hint">
+        Sınav Taslak olarak kaydedilir; yayınlama yetkisi Eğitim Yöneticisi'ne aittir. Kurs detayındaki
+        Sınavlar sekmesinden "Yayınla" onayı bekleyecek.
+      </p>
+    } @else if (!isEditMode) {
+      <p class="exam-form-page__hint">
+        Sınav oluşturulduktan sonra Soru Bankası ekranından soru ekleyebilirsiniz.
+      </p>
+    }
+
+    <div class="exam-form-page__actions">
+      <button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Kaydediliyor...' : 'Kaydet' }}
+      </button>
+    </div>
+  </form>
+</div>

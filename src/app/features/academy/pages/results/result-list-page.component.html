@@ -1,0 +1,33 @@
+<div class="result-list-page">
+  <div class="result-list-page__header">
+    <h2>Sınav Sonuçları</h2>
+    <a class="result-list-page__new-button" routerLink="/sonuclar/yeni">Yeni Sonuç Gir</a>
+  </div>
+
+  <div class="result-list-page__filters">
+    <input
+      type="text"
+      class="result-list-page__search"
+      placeholder="Katılımcı veya sınav adına göre ara..."
+      [formControl]="searchControl"
+    />
+    <app-filter-select [formControl]="participantControl" [options]="participantSelectOptions()" placeholder="Tüm Katılımcılar" />
+    <app-filter-select [formControl]="courseControl" [options]="courseSelectOptions()" placeholder="Tüm Kurslar" />
+    <app-filter-select [formControl]="examControl" [options]="examSelectOptions()" placeholder="Tüm Sınavlar" />
+    <app-filter-select [formControl]="passedControl" [options]="passedSelectOptions" placeholder="Tüm Sonuçlar" />
+    <app-filter-select [formControl]="sortControl" [options]="sortSelectOptions" placeholder="Sırala" />
+  </div>
+
+  @if (errorMessage()) {
+    <div class="result-list-page__error">{{ errorMessage() }}</div>
+  }
+
+ <app-data-table
+  [columns]="columns"
+  [result]="result()"
+  [loading]="loading()"
+  emptyMessage="Henüz hiç sınav sonucu girilmedi."
+  (pageChange)="onPageChange($event)"
+  (rowClick)="onRowClick($event)"
+/>
+</div>

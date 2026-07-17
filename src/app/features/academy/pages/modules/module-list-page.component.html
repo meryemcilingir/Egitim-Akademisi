@@ -1,0 +1,72 @@
+<div class="module-list-page">
+  <div class="module-list-page__header">
+    <h2>Ders / Modüller</h2>
+    <div class="module-list-page__actions">
+      <input
+        type="text"
+        class="module-list-page__search"
+        placeholder="Modül adına göre ara..."
+        [formControl]="searchControl"
+      />
+      <a *appHasRole="STAFF_ROLES" class="module-list-page__new-button" routerLink="/moduller/yeni">Yeni Modül</a>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="module-list-page__error">{{ errorMessage() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="module-list-page__status">Yükleniyor...</div>
+  } @else if (!result() || result()!.total === 0) {
+    <div class="module-list-page__status">Henüz hiç modül eklenmedi.</div>
+  } @else {
+    <div class="module-list-page__grid">
+      @for (module of result()!.items; track module.id) {
+        <div class="module-list-page__card">
+          <div class="module-list-page__card-top">
+            <span class="module-list-page__order">{{ module.order }}. Modül</span>
+            <span
+              class="module-list-page__badge"
+              [class]="'module-list-page__badge--' + STATUS_MODIFIERS[module.status]"
+            >
+              {{ STATUS_LABELS[module.status] }}
+            </span>
+          </div>
+
+          <h3 class="module-list-page__card-title">{{ module.title }}</h3>
+          <p class="module-list-page__card-desc">{{ module.description }}</p>
+
+          <a class="module-list-page__course-link" [routerLink]="['/kurslar', module.courseId]">
+            {{ courseTitle(module) }}
+          </a>
+
+          <div class="module-list-page__card-footer">
+            <div class="module-list-page__card-meta">
+              <span class="module-list-page__lesson-date">{{ module.lessonDate | date: 'dd.MM.yyyy' }}</span>
+              <span class="module-list-page__duration">{{ module.durationMinutes }} dk</span>
+            </div>
+            <div *appHasRole="STAFF_ROLES" class="module-list-page__row-actions">
+              <a [routerLink]="['/moduller', module.id, 'dersler']">Dersler</a>
+              <a [routerLink]="['/moduller', module.id, 'duzenle']">Düzenle</a>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="module-list-page__pagination">
+      <span class="module-list-page__pagination-info">
+        Sayfa {{ result()!.page }} / {{ totalPages() }} ({{ result()!.total }} kayıt)
+      </span>
+      <div class="module-list-page__pagination-actions">
+        <button type="button" [disabled]="result()!.page <= 1" (click)="onPageChange(result()!.page - 1)">
+          Önceki
+        </button>
+        <button type="button" [disabled]="result()!.page >= totalPages()" (click)="onPageChange(result()!.page + 1)">
+          Sonraki
+        </button>
+      </div>
+    </div>
+  }
+</div>

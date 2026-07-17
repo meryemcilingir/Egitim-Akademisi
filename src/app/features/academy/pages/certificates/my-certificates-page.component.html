@@ -1,0 +1,32 @@
+<div class="my-certificates-page">
+  <h2>Sertifikalarım</h2>
+  <p class="my-certificates-page__subtitle">Katılım oranı ve sınav başarı şartını sağladığınız kurslardan aldığınız sertifikalar.</p>
+
+  @if (loading()) {
+    <p>Yükleniyor...</p>
+  } @else if (certificates().length === 0) {
+    <div class="my-certificates-page__empty">
+      Henüz bir sertifikanız yok. Bir kursu tamamlayıp sınavdan geçtiğinizde sertifikanız burada görünecek.
+    </div>
+  } @else {
+    <div class="my-certificates-page__grid">
+      @for (cert of certificates(); track cert.courseId) {
+        <div class="my-certificates-page__card">
+          <div class="my-certificates-page__ribbon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="6" />
+              <path d="M9 14 6.5 22l5.5-3 5.5 3-2.5-8" />
+            </svg>
+          </div>
+          <h3 class="my-certificates-page__course-title">{{ cert.courseTitle }}</h3>
+          <span class="my-certificates-page__instructor">Eğitmen: {{ cert.instructorName }}</span>
+
+          <div class="my-certificates-page__meta">
+            <span>Katılım oranı: %{{ cert.attendanceRate }}</span>
+            <span>Veriliş tarihi: {{ cert.issuedAt ? (cert.issuedAt | date: 'dd.MM.yyyy') : '—' }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

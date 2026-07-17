@@ -1,0 +1,194 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.exam-list-page {
+  &__header {
+    @include flex-center($space-2);
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-bottom: $space-4;
+  }
+
+  &__new-button {
+    padding: $space-2 $space-4;
+    background: $color-primary;
+    color: $color-surface;
+    border-radius: $radius-sm;
+    font-size: $font-size-sm;
+    font-weight: 500;
+
+    &:hover {
+      background: $color-primary-dark;
+      text-decoration: none;
+    }
+  }
+
+  &__filters {
+    @include filter-bar;
+  }
+
+  &__search {
+    @include search-input;
+    width: 220px;
+
+    @include responsive(mobile) {
+      width: 100%;
+    }
+  }
+
+  &__error {
+    padding: $space-3;
+    margin-bottom: $space-3;
+    background: rgba($color-danger, 0.1);
+    color: $color-danger;
+    border-radius: $radius-sm;
+    font-size: $font-size-sm;
+  }
+
+  &__status {
+    @include card;
+    padding: $space-5;
+    text-align: center;
+    color: $color-text-muted;
+    font-size: $font-size-sm;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: $space-4;
+    margin-bottom: $space-4;
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-lg;
+    box-shadow: $shadow-sm;
+    padding: $space-4;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &--clickable {
+      cursor: pointer;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: $shadow-md;
+        border-color: $color-primary;
+      }
+    }
+  }
+
+  &__card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+    margin-bottom: $space-2;
+  }
+
+  &__duration {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+  }
+
+  &__card-title {
+    font-size: $font-size-base;
+    font-weight: 700;
+    color: $color-text;
+    margin-bottom: $space-1;
+  }
+
+  &__course {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    margin-bottom: $space-1;
+  }
+
+  &__date {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    flex-grow: 1;
+    margin-bottom: $space-3;
+  }
+
+  &__card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+    padding-top: $space-2;
+    border-top: 1px solid $color-border;
+    font-size: $font-size-sm;
+  }
+
+  &__question-count {
+    color: $color-text-muted;
+  }
+
+  &__manage-hint {
+    color: $color-primary;
+    font-weight: 500;
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-self: flex-start;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+
+    &--taslak {
+      background: rgba($color-text-muted, 0.14);
+      color: $color-text-muted;
+    }
+    &--yayinda {
+      background: rgba($color-success, 0.14);
+      color: $color-success;
+    }
+    &--kapandi {
+      background: rgba($color-danger, 0.1);
+      color: $color-danger;
+    }
+  }
+
+  &__pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+    align-items: center;
+    justify-content: space-between;
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+  }
+
+  &__pagination-actions {
+    display: flex;
+    gap: $space-2;
+
+    button {
+      padding: $space-1 $space-3;
+      border: 1px solid $color-border;
+      border-radius: $radius-sm;
+      background: $color-surface;
+      font-size: $font-size-sm;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        border-color: $color-primary;
+        color: $color-primary;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+  }
+}

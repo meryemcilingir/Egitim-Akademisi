@@ -1,0 +1,34 @@
+<div class="lesson-bank-page">
+  <div class="lesson-bank-page__header">
+    <h2>{{ moduleTitle() }} — Dersler</h2>
+    <a class="lesson-bank-page__new-button" [routerLink]="['/moduller', moduleId, 'dersler', 'yeni']">
+      Yeni Ders Ekle
+    </a>
+  </div>
+
+  @if (loading()) {
+    <p>Yükleniyor...</p>
+  } @else if (lessons().length === 0) {
+    <p>Bu modüle henüz ders eklenmedi.</p>
+  } @else {
+    <div class="lesson-bank-page__list">
+      @for (lesson of lessons(); track lesson.id) {
+        <div class="lesson-bank-page__item">
+          <div class="lesson-bank-page__item-text">
+            <span class="lesson-bank-page__item-order">{{ lesson.order }}. Ders</span>
+            <p>{{ lesson.title }}</p>
+            <span class="lesson-bank-page__item-meta">
+              {{ CONTENT_TYPE_LABELS[lesson.contentType] }} · {{ lesson.durationMinutes }} dk
+            </span>
+          </div>
+          <div class="lesson-bank-page__item-actions">
+            <a class="lesson-bank-page__item-edit" [routerLink]="['/moduller', moduleId, 'dersler', lesson.id, 'duzenle']">
+              Düzenle
+            </a>
+            <button type="button" class="lesson-bank-page__item-delete" (click)="delete(lesson)">Sil</button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

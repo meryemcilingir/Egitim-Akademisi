@@ -1,0 +1,74 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.my-certificates-page {
+  &__subtitle {
+    color: $color-text-muted;
+    font-size: $font-size-sm;
+    margin-bottom: $space-4;
+  }
+
+  &__empty {
+    @include card;
+    padding: $space-5;
+    text-align: center;
+    color: $color-text-muted;
+    font-size: $font-size-sm;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: $space-4;
+  }
+
+  &__card {
+    @include card;
+    position: relative;
+    overflow: hidden;
+    padding: $space-4;
+    padding-top: $space-5;
+    border-top: 3px solid $color-warning;
+    display: flex;
+    flex-direction: column;
+    gap: $space-1;
+  }
+
+  &__ribbon {
+    position: absolute;
+    top: $space-3;
+    right: $space-3;
+    width: 32px;
+    height: 32px;
+    color: $color-warning;
+  }
+
+  &__course-title {
+    font-size: $font-size-base;
+    font-weight: 700;
+    color: $color-text;
+    padding-right: $space-5;
+  }
+
+  &__instructor {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    margin-bottom: $space-2;
+  }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    gap: $space-1;
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    padding-top: $space-2;
+    border-top: 1px solid $color-border;
+  }
+
+  @include responsive(mobile) {
+    &__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}

@@ -1,0 +1,94 @@
+<div class="certificate-list-page">
+  <h2>Sertifikalar</h2>
+
+  <div class="certificate-list-page__filters">
+    <app-filter-select
+      [value]="participantFilter()"
+      (valueChange)="setParticipantFilter($event)"
+      [options]="participantSelectOptions()"
+      placeholder="Tüm Katılımcılar"
+    />
+    <app-filter-select
+      [value]="courseFilter()"
+      (valueChange)="setCourseFilter($event)"
+      [options]="courseSelectOptions()"
+      placeholder="Tüm Kurslar"
+    />
+    <app-filter-select
+      [value]="statusFilter()"
+      (valueChange)="setStatusFilter($event)"
+      [options]="statusSelectOptions"
+      placeholder="Tüm Durumlar"
+    />
+    <app-filter-select
+      [value]="sortOption()"
+      (valueChange)="setSortOption($event)"
+      [options]="sortSelectOptions"
+      placeholder="Sırala"
+    />
+  </div>
+
+  @if (pagedResult().total === 0) {
+    <p>Henüz değerlendirilecek sertifika kaydı yok.</p>
+  } @else {
+    <div class="certificate-list-page__table-scroll">
+    <table class="certificate-list-page__table">
+      <thead>
+        <tr>
+          <th>Katılımcı</th>
+          <th>Kurs</th>
+          <th>Katılım Oranı</th>
+          <th>Sınav Durumu</th>
+          <th>Sertifika Durumu</th>
+          <th>Veriliş Tarihi</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of pagedResult().items; track row.participantId + row.courseId) {
+          <tr>
+            <td>{{ row.participantName }}</td>
+            <td>{{ row.courseTitle }}</td>
+            <td>%{{ row.attendanceRate }}</td>
+            <td>{{ row.examPassed ? 'Geçti' : 'Geçmedi' }}</td>
+            <td>
+              <span
+                class="certificate-list-page__badge"
+                [class.certificate-list-page__badge--uygun]="row.status === CertificateStatus.Uygun"
+                [class.certificate-list-page__badge--uygun-degil]="row.status === CertificateStatus.UygunDegil"
+                [class.certificate-list-page__badge--uretildi]="row.status === CertificateStatus.Uretildi"
+              >
+                {{ STATUS_LABELS[row.status] }}
+              </span>
+            </td>
+            <td>{{ row.issuedAt ? (row.issuedAt | date: 'dd.MM.yyyy') : '—' }}</td>
+            <td>
+              @if (row.status === CertificateStatus.Uygun) {
+                <button type="button" (click)="issueCertificate(row)">Sertifika Oluştur</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    </div>
+
+    <div class="certificate-list-page__pagination">
+      <span class="certificate-list-page__pagination-info">
+        Sayfa {{ pagedResult().page }} / {{ totalPages() }} ({{ pagedResult().total }} kayıt)
+      </span>
+      <div class="certificate-list-page__pagination-actions">
+        <button type="button" [disabled]="pagedResult().page <= 1" (click)="goToPage(pagedResult().page - 1)">
+          Önceki
+        </button>
+        <button
+          type="button"
+          [disabled]="pagedResult().page >= totalPages()"
+          (click)="goToPage(pagedResult().page + 1)"
+        >
+          Sonraki
+        </button>
+      </div>
+    </div>
+  }
+</div>

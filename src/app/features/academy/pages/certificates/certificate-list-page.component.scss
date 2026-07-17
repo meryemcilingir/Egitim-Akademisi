@@ -1,0 +1,108 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.certificate-list-page {
+  h2 {
+    margin-bottom: $space-4;
+  }
+
+  &__filters {
+    @include filter-bar;
+  }
+
+  &__pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: $space-3;
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+  }
+
+  &__pagination-actions {
+    display: flex;
+    gap: $space-2;
+
+    button {
+      padding: $space-1 $space-3;
+      border: 1px solid $color-border;
+      border-radius: $radius-sm;
+      background: $color-surface;
+      font-size: $font-size-sm;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        border-color: $color-primary;
+        color: $color-primary;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  &__table-scroll {
+    @include card;
+    @include table-scroll;
+  }
+
+  &__table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: $space-3;
+      text-align: left;
+      font-size: $font-size-sm;
+      border-bottom: 1px solid $color-border;
+    }
+
+    th {
+      color: $color-text-muted;
+      font-weight: 500;
+    }
+
+    td button {
+      padding: $space-1 $space-3;
+      border: 1px solid $color-primary;
+      border-radius: $radius-sm;
+      background: $color-surface;
+      color: $color-primary;
+      font-size: $font-size-sm;
+      cursor: pointer;
+
+      &:hover {
+        background: rgba($color-primary, 0.08);
+      }
+    }
+  }
+
+  &__badge {
+    display: inline-block;
+    padding: 2px $space-2;
+    border-radius: $radius-sm;
+    font-size: $font-size-sm;
+    font-weight: 500;
+
+    &--uygun {
+      background: rgba($color-warning, 0.12);
+      color: $color-warning;
+    }
+
+    &--uygun-degil {
+      background: rgba($color-danger, 0.08);
+      color: $color-danger;
+    }
+
+    &--uretildi {
+      background: rgba($color-success, 0.12);
+      color: $color-success;
+    }
+  }
+}

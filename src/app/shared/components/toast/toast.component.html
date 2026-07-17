@@ -1,0 +1,7 @@
+<div class="toast-container">
+  @for (notification of notifications(); track notification.id) {
+    <div class="toast toast--{{ notification.type }}" (click)="dismiss(notification.id)">
+      {{ notification.message }}
+    </div>
+  }
+</div>

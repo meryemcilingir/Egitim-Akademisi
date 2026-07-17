@@ -1,0 +1,87 @@
+<div class="pending-approvals-page">
+  <div class="pending-approvals-page__header">
+    <h2>Bekleyen Onaylar</h2>
+    <label class="pending-approvals-page__toggle">
+      <input type="checkbox" [checked]="showDecided()" (change)="toggleShowDecided()" />
+      Karara bağlanmış modül taleplerini de göster
+    </label>
+  </div>
+
+  @if (loading()) {
+    <p>Yükleniyor...</p>
+  } @else if (visibleRows().length === 0) {
+    <p>{{ showDecided() ? 'Henüz hiç talep yok.' : 'Onay bekleyen bir talep yok.' }}</p>
+  } @else {
+    <div class="pending-approvals-page__list">
+      @for (row of visibleRows(); track row.id) {
+        @switch (row.kind) {
+          @case ('modul') {
+            <div class="pending-approvals-page__item">
+              <div class="pending-approvals-page__item-header">
+                <span class="pending-approvals-page__item-title">{{ row.moduleTitle }}</span>
+                <span class="pending-approvals-page__kind-badge pending-approvals-page__kind-badge--modul">Modül</span>
+                <span
+                  class="pending-approvals-page__badge"
+                  [class]="'pending-approvals-page__badge--' + MODULE_STATUS_MODIFIERS[row.request.status]"
+                >
+                  {{ MODULE_STATUS_LABELS[row.request.status] }}
+                </span>
+              </div>
+
+              <div class="pending-approvals-page__item-meta">
+                <span>{{ row.courseTitle }}</span>
+                <span>{{ CHANGE_TYPE_LABELS[row.request.changeType] }}</span>
+                <span>Talep eden: {{ row.instructorName }}</span>
+              </div>
+
+              @if (row.request.changeType === ModuleChangeType.Guncelleme && row.request.previousData && row.request.proposedData) {
+                <div class="pending-approvals-page__diff">
+                  <div>
+                    <strong>Önce:</strong>
+                    {{ row.request.previousData.title }} · {{ row.request.previousData.durationMinutes }} dk ·
+                    Sıra {{ row.request.previousData.order }}
+                  </div>
+                  <div>
+                    <strong>Sonra:</strong>
+                    {{ row.request.proposedData.title }} · {{ row.request.proposedData.durationMinutes }} dk ·
+                    Sıra {{ row.request.proposedData.order }}
+                  </div>
+                </div>
+              }
+
+              @if (row.request.status === ModuleChangeRequestStatus.Reddedildi && row.request.reviewNote) {
+                <div class="pending-approvals-page__note">Red sebebi: {{ row.request.reviewNote }}</div>
+              }
+
+              @if (row.request.status === ModuleChangeRequestStatus.Beklemede) {
+                <div class="pending-approvals-page__actions">
+                  <button type="button" class="pending-approvals-page__approve" (click)="approveModule(row)">Onayla</button>
+                  <button type="button" class="pending-approvals-page__reject" (click)="rejectModule(row)">Reddet</button>
+                </div>
+              }
+            </div>
+          }
+          @case ('kayit') {
+            <div class="pending-approvals-page__item">
+              <div class="pending-approvals-page__item-header">
+                <span class="pending-approvals-page__item-title">{{ row.participantName }}</span>
+                <span class="pending-approvals-page__kind-badge pending-approvals-page__kind-badge--kayit">Kayıt</span>
+                <span class="pending-approvals-page__badge pending-approvals-page__badge--beklemede">Beklemede</span>
+              </div>
+
+              <div class="pending-approvals-page__item-meta">
+                <span>{{ row.courseTitle }}</span>
+                <span>Kursa katılma talebi</span>
+              </div>
+
+              <div class="pending-approvals-page__actions">
+                <button type="button" class="pending-approvals-page__approve" (click)="approveEnrollment(row)">Onayla</button>
+                <button type="button" class="pending-approvals-page__reject" (click)="rejectEnrollment(row)">Reddet</button>
+              </div>
+            </div>
+          }
+        }
+      }
+    </div>
+  }
+</div>

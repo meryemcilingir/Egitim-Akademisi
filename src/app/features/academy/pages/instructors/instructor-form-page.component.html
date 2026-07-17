@@ -1,0 +1,49 @@
+<div class="instructor-form-page">
+  <h2>{{ isEditMode ? 'Eğitmen Düzenle' : 'Yeni Eğitmen' }}</h2>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="instructor-form-page__form">
+    <label class="instructor-form-page__field">
+      <span>Ad Soyad</span>
+      <input type="text" formControlName="fullName" maxlength="80" />
+      @if (form.controls.fullName.invalid && form.controls.fullName.touched) {
+        <small>3-80 karakter arasında olmalı.</small>
+      }
+    </label>
+
+    <label class="instructor-form-page__field">
+      <span>E-posta</span>
+      <input type="email" formControlName="email" maxlength="100" />
+      @if (form.controls.email.invalid && form.controls.email.touched) {
+        <small>Geçerli bir e-posta adresi girin.</small>
+      }
+    </label>
+
+    <label class="instructor-form-page__field">
+      <span>Telefon</span>
+      <input type="text" formControlName="phone" placeholder="5551112233" maxlength="10" />
+      @if (form.controls.phone.invalid && form.controls.phone.touched) {
+        <small>10 haneli, 5 ile başlayan bir numara girin (örn. 5551112233).</small>
+      }
+    </label>
+
+    <label class="instructor-form-page__field">
+      <span>Uzmanlık Alanları</span>
+      <input type="text" formControlName="expertiseAreas" placeholder="Frontend, Angular" />
+      <small class="instructor-form-page__hint">Virgülle ayırarak birden fazla alan girebilirsiniz.</small>
+      @if (form.controls.expertiseAreas.invalid && form.controls.expertiseAreas.touched) {
+        <small>En az bir uzmanlık alanı girin.</small>
+      }
+    </label>
+
+    <label class="instructor-form-page__field instructor-form-page__field--checkbox">
+      <input type="checkbox" formControlName="active" />
+      <span>Aktif</span>
+    </label>
+
+    <div class="instructor-form-page__actions">
+      <button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Kaydediliyor...' : 'Kaydet' }}
+      </button>
+    </div>
+  </form>
+</div>

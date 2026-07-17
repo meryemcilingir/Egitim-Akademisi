@@ -1,0 +1,15 @@
+<div class="audit-log-page">
+  <h2>Audit Log</h2>
+
+  @if (errorMessage()) {
+    <div class="audit-log-page__error">{{ errorMessage() }}</div>
+  }
+
+  <app-data-table
+    [columns]="columns"
+    [result]="result()"
+    [loading]="loading()"
+    emptyMessage="Henüz hiç kritik işlem kaydedilmedi."
+    (pageChange)="onPageChange($event)"
+  />
+</div>

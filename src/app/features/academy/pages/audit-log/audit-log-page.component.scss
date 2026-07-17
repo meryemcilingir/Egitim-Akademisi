@@ -1,0 +1,16 @@
+@use 'tokens' as *;
+
+.audit-log-page {
+  h2 {
+    margin-bottom: $space-4;
+  }
+
+  &__error {
+    padding: $space-3;
+    margin-bottom: $space-3;
+    background: rgba($color-danger, 0.1);
+    color: $color-danger;
+    border-radius: $radius-sm;
+    font-size: $font-size-sm;
+  }
+}

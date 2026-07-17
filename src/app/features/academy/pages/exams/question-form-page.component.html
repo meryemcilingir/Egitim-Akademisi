@@ -1,0 +1,66 @@
+<div class="question-form-page">
+  <h2>{{ isEditMode ? 'Soru Düzenle' : 'Yeni Soru' }}</h2>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="question-form-page__form">
+    <label class="question-form-page__field">
+      <span>Soru Tipi</span>
+      <select formControlName="type">
+        <option [value]="QuestionType.CoktanSecmeli">Çoktan Seçmeli</option>
+        <option [value]="QuestionType.DogruYanlis">Doğru / Yanlış</option>
+      </select>
+    </label>
+
+    <label class="question-form-page__field">
+      <span>Soru Metni</span>
+      <textarea formControlName="text" rows="2" maxlength="300"></textarea>
+      @if (form.controls.text.invalid && form.controls.text.touched) {
+        <small>10-300 karakter arasında olmalı.</small>
+      }
+    </label>
+
+    <label class="question-form-page__field">
+      <span>Puan</span>
+      <input type="number" formControlName="points" min="1" max="100" />
+      @if (form.controls.points.invalid && form.controls.points.touched) {
+        <small>1-100 arasında olmalı.</small>
+      }
+    </label>
+
+    <div class="question-form-page__options">
+      <span class="question-form-page__options-label">Seçenekler (doğru cevabı işaretleyin)</span>
+
+      <div formArrayName="options">
+        @for (option of options.controls; track $index) {
+          <div class="question-form-page__option">
+            <input
+              type="radio"
+              name="correctOption"
+              [checked]="form.controls.correctOptionIndex.value === $index"
+              (change)="form.controls.correctOptionIndex.setValue($index)"
+            />
+            <input type="text" [formControlName]="$index" maxlength="150" />
+            @if (canRemoveOption()) {
+              <button type="button" (click)="removeOption($index)">Kaldır</button>
+            }
+          </div>
+        }
+      </div>
+
+      @if (options.errors?.['duplicateOptions']) {
+        <small class="question-form-page__options-error">Seçenekler birbirinden farklı olmalı.</small>
+      }
+
+      @if (canAddOption()) {
+        <button type="button" class="question-form-page__add-option" (click)="addOption()">
+          + Seçenek Ekle
+        </button>
+      }
+    </div>
+
+    <div class="question-form-page__actions">
+      <button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Kaydediliyor...' : 'Soruyu Kaydet' }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,41 @@
+<div class="result-form-page">
+  <h2>Yeni Sınav Sonucu</h2>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="result-form-page__form">
+    <label class="result-form-page__field">
+      <span>Sınav</span>
+      <select formControlName="examId">
+        <option value="" disabled>Seçiniz</option>
+        @for (exam of exams; track exam.id) {
+          <option [value]="exam.id">{{ exam.title }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="result-form-page__field">
+      <span>Katılımcı</span>
+      <select formControlName="participantId">
+        <option value="" disabled>Seçiniz</option>
+        @for (participant of participants(); track participant.id) {
+          <option [value]="participant.id">{{ participant.fullName }}</option>
+        }
+      </select>
+    </label>
+
+    @if (selectedExamQuestionCount() > 0) {
+      <label class="result-form-page__field">
+        <span>Doğru Sayısı (Toplam {{ selectedExamQuestionCount() }} soru)</span>
+        <input type="number" formControlName="correctCount" min="0" [max]="selectedExamQuestionCount()" />
+      </label>
+    }
+
+  <div class="result-form-page__actions">
+  @if (isEditMode) {
+    <button type="button" class="result-form-page__delete-button" (click)="deleteResult()">
+      Sonucu Sil
+    </button>
+  }
+  <button type="submit" [disabled]="saving()">
+    {{ saving() ? 'Kaydediliyor...' : 'Sonucu Kaydet' }}
+  </button>
+</div>

@@ -1,0 +1,83 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.instructor-form-page {
+  max-width: 480px;
+
+  @include responsive(mobile) {
+    max-width: 100%;
+  }
+
+  &__form {
+    @include card;
+    padding: $space-5;
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: $space-1;
+    font-size: $font-size-sm;
+
+    input {
+      padding: $space-2 $space-3;
+      border: 1px solid $color-border;
+      border-radius: $radius-sm;
+      font-family: inherit;
+      font-size: $font-size-base;
+
+      &:focus {
+        outline: none;
+        border-color: $color-primary;
+      }
+    }
+
+    small {
+      color: $color-danger;
+    }
+
+    small.instructor-form-page__hint {
+      color: $color-text-muted;
+    }
+
+    &--checkbox {
+      flex-direction: row;
+      align-items: center;
+      gap: $space-2;
+
+      input {
+        width: auto;
+      }
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: $space-3;
+    border-top: 1px solid $color-border;
+
+    button {
+      padding: $space-2 $space-5;
+      background: $color-primary;
+      color: $color-surface;
+      border: none;
+      border-radius: $radius-sm;
+      font-size: $font-size-sm;
+      font-weight: 500;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        background: $color-primary-dark;
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+@if (dialog(); as d) {
+  <div class="confirm-dialog__backdrop" (click)="cancel()"></div>
+
+  <div class="confirm-dialog__card" role="alertdialog" aria-modal="true">
+    @if (d.title) {
+      <h3 class="confirm-dialog__title">{{ d.title }}</h3>
+    }
+    <p class="confirm-dialog__message">{{ d.message }}</p>
+
+    @if (d.inputLabel) {
+      <label class="confirm-dialog__input-label">
+        <span>{{ d.inputLabel }}</span>
+        <textarea
+          class="confirm-dialog__input"
+          rows="2"
+          [placeholder]="d.inputPlaceholder ?? ''"
+          [value]="inputValue()"
+          (input)="inputValue.set($any($event.target).value)"
+        ></textarea>
+      </label>
+    }
+
+    <div class="confirm-dialog__actions">
+      @if (!d.hideCancel) {
+        <button type="button" class="confirm-dialog__cancel" (click)="cancel()">
+          {{ d.cancelText ?? 'Vazgeç' }}
+        </button>
+      }
+      <button
+        type="button"
+        class="confirm-dialog__confirm"
+        [class.confirm-dialog__confirm--danger]="d.danger"
+        (click)="confirm()"
+      >
+        {{ d.confirmText ?? 'Onayla' }}
+      </button>
+    </div>
+  </div>
+}

@@ -1,0 +1,81 @@
+<div class="exam-list-page">
+  <div class="exam-list-page__header">
+    <h2>Sınavlar</h2>
+    <a *appHasRole="STAFF_ROLES" class="exam-list-page__new-button" routerLink="/sinavlar/yeni">Yeni Sınav</a>
+  </div>
+
+  <div class="exam-list-page__filters">
+    <input
+      type="text"
+      class="exam-list-page__search"
+      placeholder="Sınav adına göre ara..."
+      [formControl]="searchControl"
+    />
+
+    <app-filter-select [formControl]="categoryControl" [options]="categorySelectOptions()" placeholder="Tüm Kategoriler" />
+    <app-filter-select [formControl]="courseControl" [options]="courseSelectOptions()" placeholder="Tüm Kurslar" />
+    @if (!isParticipant()) {
+      <app-filter-select [formControl]="statusControl" [options]="statusSelectOptions" placeholder="Tüm Durumlar" />
+    }
+    <app-filter-select [formControl]="sortControl" [options]="sortSelectOptions" placeholder="Sırala" />
+  </div>
+
+  @if (errorMessage()) {
+    <div class="exam-list-page__error">{{ errorMessage() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="exam-list-page__status">Yükleniyor...</div>
+  } @else if (!result() || result()!.total === 0) {
+    <div class="exam-list-page__status">
+      {{ isParticipant() ? 'Kayıtlı olduğunuz kurslarda henüz yayında bir sınav yok.' : 'Henüz hiç sınav eklenmedi.' }}
+    </div>
+  } @else {
+    <div class="exam-list-page__grid">
+      @for (exam of result()!.items; track exam.id) {
+        <div
+          class="exam-list-page__card"
+          [class.exam-list-page__card--clickable]="!isParticipant()"
+          (click)="onCardClick(exam)"
+        >
+          <div class="exam-list-page__card-top">
+            <span
+              class="exam-list-page__badge"
+              [class]="'exam-list-page__badge--' + STATUS_MODIFIERS[exam.status]"
+            >
+              {{ STATUS_LABELS[exam.status] }}
+            </span>
+            <span class="exam-list-page__duration">{{ exam.durationMinutes }} dk</span>
+          </div>
+
+          <h3 class="exam-list-page__card-title">{{ exam.title }}</h3>
+          <span class="exam-list-page__course">{{ courseTitle(exam) }}</span>
+          <span class="exam-list-page__date">{{ exam.examDate | date: 'dd.MM.yyyy' }}</span>
+
+          <div class="exam-list-page__card-footer">
+            @if (!isParticipant()) {
+              <span class="exam-list-page__question-count">{{ exam.questionIds.length }} soru</span>
+            }
+            @if (!isParticipant()) {
+              <span class="exam-list-page__manage-hint">Soruları yönet →</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="exam-list-page__pagination">
+      <span class="exam-list-page__pagination-info">
+        Sayfa {{ result()!.page }} / {{ totalPages() }} ({{ result()!.total }} kayıt)
+      </span>
+      <div class="exam-list-page__pagination-actions">
+        <button type="button" [disabled]="result()!.page <= 1" (click)="onPageChange(result()!.page - 1)">
+          Önceki
+        </button>
+        <button type="button" [disabled]="result()!.page >= totalPages()" (click)="onPageChange(result()!.page + 1)">
+          Sonraki
+        </button>
+      </div>
+    </div>
+  }
+</div>

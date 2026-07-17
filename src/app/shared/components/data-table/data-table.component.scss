@@ -1,0 +1,87 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.data-table {
+  @include card;
+  overflow: hidden;
+
+  &__status {
+    padding: $space-5;
+    text-align: center;
+    color: $color-text-muted;
+    font-size: $font-size-sm;
+  }
+
+  &__scroll {
+    @include table-scroll;
+  }
+
+  &__table {
+    width: 100%;
+    min-width: 480px;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: $space-3;
+      text-align: left;
+      font-size: $font-size-sm;
+      border-bottom: 1px solid $color-border;
+    }
+
+    th {
+      color: $color-text-muted;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+
+      &:hover {
+        color: $color-text;
+      }
+    }
+
+    tbody tr {
+      cursor: pointer;
+
+      &:hover {
+        background: $color-background;
+      }
+    }
+  }
+
+  &__pagination {
+    @include flex-center($space-2);
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: $space-3;
+    border-top: 1px solid $color-border;
+  }
+
+  &__pagination-info {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+  }
+
+  &__pagination-actions {
+    display: flex;
+    gap: $space-2;
+
+    button {
+      padding: $space-1 $space-3;
+      border: 1px solid $color-border;
+      border-radius: $radius-sm;
+      background: $color-surface;
+      font-size: $font-size-sm;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        background: $color-background;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+  }
+}

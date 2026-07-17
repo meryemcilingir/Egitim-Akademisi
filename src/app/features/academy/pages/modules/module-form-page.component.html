@@ -1,0 +1,69 @@
+<div class="module-form-page">
+  <h2>{{ isEditMode ? 'Modül Düzenle' : 'Yeni Modül' }}</h2>
+
+  @if (requiresApproval()) {
+    <div class="module-form-page__approval-notice">
+      Bu değişiklik doğrudan uygulanmaz; kaydettiğinizde Eğitim Yöneticisi onayına gönderilir.
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="module-form-page__form">
+    <label class="module-form-page__field">
+      <span>Kurs</span>
+      <select formControlName="courseId" [attr.disabled]="lockedCourseId() ? true : null">
+        <option value="" disabled>Seçiniz</option>
+        @for (course of courses(); track course.id) {
+          <option [value]="course.id">{{ course.title }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="module-form-page__field">
+      <span>Modül Adı</span>
+      <input type="text" formControlName="title" maxlength="100" />
+      @if (form.controls.title.invalid && form.controls.title.touched) {
+        <small>3-100 karakter arasında olmalı.</small>
+      }
+    </label>
+
+    <label class="module-form-page__field">
+      <span>Açıklama</span>
+      <textarea formControlName="description" rows="2" maxlength="500"></textarea>
+    </label>
+
+    <div class="module-form-page__grid">
+      <label class="module-form-page__field">
+        <span>Sıra</span>
+        <input type="number" formControlName="order" min="1" max="50" />
+      </label>
+
+      <label class="module-form-page__field">
+        <span>Süre (dk)</span>
+        <input type="number" formControlName="durationMinutes" min="5" max="600" />
+      </label>
+
+      <label class="module-form-page__field">
+        <span>Ders Tarihi</span>
+        <input type="date" formControlName="lessonDate" />
+        @if (form.controls.lessonDate.invalid && form.controls.lessonDate.touched) {
+          <small>Ders tarihi zorunludur.</small>
+        }
+      </label>
+
+      <label class="module-form-page__field">
+        <span>Durum</span>
+        <select formControlName="status">
+          @for (status of statusOptions; track status) {
+            <option [value]="status">{{ status }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <div class="module-form-page__actions">
+      <button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Kaydediliyor...' : requiresApproval() ? 'Onaya Gönder' : 'Kaydet' }}
+      </button>
+    </div>
+  </form>
+</div>

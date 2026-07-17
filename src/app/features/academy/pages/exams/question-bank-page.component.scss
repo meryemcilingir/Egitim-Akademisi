@@ -1,0 +1,126 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.question-bank-page {
+  &__header {
+    @include flex-center($space-2);
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-bottom: $space-4;
+  }
+
+  &__new-button {
+    padding: $space-2 $space-4;
+    background: $color-primary;
+    color: $color-surface;
+    border-radius: $radius-sm;
+    font-size: $font-size-sm;
+    font-weight: 500;
+
+    &:hover {
+      background: $color-primary-dark;
+      text-decoration: none;
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+  }
+
+  &__item {
+    @include card;
+    padding: $space-3;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: $space-3;
+  }
+
+  &__item-text {
+    flex: 1;
+
+    p {
+      margin-top: $space-1;
+    }
+  }
+
+  &__item-points {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+  }
+
+ &__item-badge {
+  display: inline-block;
+  margin-top: $space-1;
+  padding: 2px $space-2;
+  border-radius: $radius-sm;
+  font-size: $font-size-sm;
+  font-weight: 500;
+
+  &--aktif {
+    background: rgba($color-success, 0.12);
+    color: $color-success;
+  }
+
+  &--pasif {
+    background: $color-background;
+    color: $color-text-muted;
+  }
+}
+
+  &__item-actions {
+    display: flex;
+    gap: $space-2;
+    flex-shrink: 0;
+
+    button {
+      padding: $space-1 $space-3;
+      border: 1px solid $color-border;
+      border-radius: $radius-sm;
+      background: $color-surface;
+      font-size: $font-size-sm;
+      cursor: pointer;
+
+      &:hover {
+        background: $color-background;
+      }
+    }
+  }
+
+  @include responsive(mobile) {
+    &__header {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    &__item {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  &__item-delete {
+    color: $color-danger;
+    border-color: $color-danger !important;
+
+    &:hover {
+      background: rgba($color-danger, 0.08) !important;
+    }
+  }
+  &__item-edit {
+  padding: $space-1 $space-3;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  background: $color-surface;
+  color: $color-text;
+  font-size: $font-size-sm;
+
+  &:hover {
+    background: $color-background;
+    text-decoration: none;
+  }
+}
+}

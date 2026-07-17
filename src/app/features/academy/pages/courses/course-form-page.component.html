@@ -1,0 +1,147 @@
+<div class="course-form-page">
+  <h2>{{ isEditMode ? 'Kurs Düzenle' : 'Yeni Kurs' }}</h2>
+
+  @if (missingPublishFields.length > 0) {
+    <div class="course-form-page__error">
+      Kursu yayınlamak için şu alanlar zorunludur: {{ missingPublishFields.join(', ') }}
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="course-form-page__form">
+    <div class="course-form-page__section-title">Temel Bilgiler</div>
+
+    <label class="course-form-page__field">
+      <span>Kurs Adı</span>
+      <input type="text" formControlName="title" maxlength="100" />
+      @if (form.controls.title.invalid && form.controls.title.touched) {
+        <small>3-100 karakter arasında olmalı.</small>
+      }
+    </label>
+
+   <label class="course-form-page__field">
+  <span>Açıklama</span>
+  <textarea formControlName="description" rows="3" maxlength="1000"></textarea>
+  @if (form.controls.description.invalid && form.controls.description.touched) {
+    <small>20-1000 karakter arasında olmalı.</small>
+  }
+</label>
+
+    <div class="course-form-page__grid">
+      <label class="course-form-page__field">
+        <span>Kategori</span>
+        <input type="text" formControlName="category" maxlength="50" />
+      </label>
+
+      <label class="course-form-page__field">
+        <span>Eğitmen ID</span>
+        <input type="text" formControlName="instructorId" placeholder="örn. ins-1" maxlength="50" />
+      </label>
+    </div>
+
+   <div class="course-form-page__section-title">Program</div>
+
+@if (form.errors?.['courseDateRangeInvalid']) {
+  <div class="course-form-page__error">Bitiş tarihi, başlangıç tarihinden sonra olmalıdır.</div>
+}
+@if (form.errors?.['courseYearOutOfRange']) {
+  <div class="course-form-page__error">Tarih yılı 2020-2035 aralığında olmalıdır.</div>
+}
+
+<div class="course-form-page__grid">
+  <label class="course-form-page__field">
+    <span>Durum</span>
+    <select formControlName="status">
+      @for (status of statusOptions; track status) {
+        <option [value]="status">{{ status }}</option>
+      }
+    </select>
+  </label>
+
+  <label class="course-form-page__field">
+    <span>Kontenjan</span>
+    <input type="number" formControlName="capacity" min="1" max="500" />
+    @if (form.controls.capacity.invalid && form.controls.capacity.touched) {
+      <small>1-500 arasında olmalı.</small>
+    }
+  </label>
+
+  <label class="course-form-page__field">
+    <span>Başlangıç Tarihi</span>
+    <input type="date" formControlName="startDate" min="2020-01-01" max="2035-12-31" />
+  </label>
+
+  <label class="course-form-page__field">
+    <span>Bitiş Tarihi</span>
+    <input type="date" formControlName="endDate" min="2020-01-01" max="2035-12-31" />
+  </label>
+</div>
+
+    <div class="course-form-page__section-title">Değerlendirme Kuralları</div>
+
+   <label class="course-form-page__field">
+  <span>Geçme Notu</span>
+  <input type="number" formControlName="passingScore" min="0" max="100" />
+  @if (form.controls.passingScore.invalid && form.controls.passingScore.touched) {
+    <small>0-100 arasında olmalı.</small>
+  }
+</label>
+
+<label class="course-form-page__field">
+  <span>Min. Katılım Oranı (%)</span>
+  <input type="number" formControlName="minAttendanceRate" min="0" max="100" />
+  @if (form.controls.minAttendanceRate.invalid && form.controls.minAttendanceRate.touched) {
+    <small>0-100 arasında olmalı.</small>
+  }
+</label>
+
+    <div class="course-form-page__section-title">Katılımcının Öğrenecekleri</div>
+    <div class="course-form-page__array">
+      @for (control of form.controls.learningOutcomes.controls; track $index) {
+        <div class="course-form-page__array-row">
+          <input type="text" [formControl]="control" maxlength="200" placeholder="örn. Signals ile state yönetimi" />
+          <button type="button" class="course-form-page__array-remove" (click)="removeLearningOutcome($index)">
+            Kaldır
+          </button>
+        </div>
+      }
+      <button type="button" class="course-form-page__array-add" (click)="addLearningOutcome()">
+        + Kazanım Ekle
+      </button>
+    </div>
+
+    <div class="course-form-page__section-title">Gerekli Araç ve Gereçler</div>
+    <div class="course-form-page__array">
+      @for (control of form.controls.requiredTools.controls; track $index) {
+        <div class="course-form-page__array-row">
+          <input type="text" [formControl]="control" maxlength="200" placeholder="örn. Dizüstü bilgisayar" />
+          <button type="button" class="course-form-page__array-remove" (click)="removeRequiredTool($index)">
+            Kaldır
+          </button>
+        </div>
+      }
+      <button type="button" class="course-form-page__array-add" (click)="addRequiredTool()">
+        + Araç/Gereç Ekle
+      </button>
+    </div>
+
+    <div class="course-form-page__section-title">Sıkça Sorulan Sorular</div>
+    <div class="course-form-page__array">
+      @for (faq of form.controls.faqs.controls; track $index) {
+        <div class="course-form-page__faq-row" [formGroup]="faq">
+          <div class="course-form-page__faq-inputs">
+            <input type="text" formControlName="question" maxlength="200" placeholder="Soru" />
+            <textarea formControlName="answer" rows="2" maxlength="500" placeholder="Cevap"></textarea>
+          </div>
+          <button type="button" class="course-form-page__array-remove" (click)="removeFaq($index)">Kaldır</button>
+        </div>
+      }
+      <button type="button" class="course-form-page__array-add" (click)="addFaq()">+ Soru Ekle</button>
+    </div>
+
+    <div class="course-form-page__actions">
+      <button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Kaydediliyor...' : 'Kaydet' }}
+      </button>
+    </div>
+  </form>
+</div>

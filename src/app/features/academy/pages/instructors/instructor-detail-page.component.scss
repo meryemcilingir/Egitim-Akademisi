@@ -1,0 +1,211 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.instructor-detail-page {
+  max-width: 640px;
+
+  &__back {
+    display: inline-block;
+    margin-bottom: $space-3;
+    color: $color-primary;
+    font-size: $font-size-sm;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__status {
+    padding: $space-6 $space-4;
+    text-align: center;
+    color: $color-text-muted;
+    font-size: $font-size-sm;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: $space-3;
+    margin-bottom: $space-4;
+  }
+
+  &__identity {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+
+    h2 {
+      margin-bottom: $space-1;
+    }
+  }
+
+  &__avatar {
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: $color-primary;
+    color: $color-surface;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: $font-size-xl;
+  }
+
+  &__badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+
+    &--active {
+      background: rgba($color-success, 0.14);
+      color: $color-success;
+    }
+    &--inactive {
+      background: rgba($color-text-muted, 0.14);
+      color: $color-text-muted;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: $space-2;
+  }
+
+  &__edit-button {
+    padding: $space-2 $space-4;
+    border: 1px solid $color-primary;
+    border-radius: $radius-sm;
+    background: $color-surface;
+    color: $color-primary;
+    font-size: $font-size-sm;
+    font-weight: 500;
+
+    &:hover {
+      background: $color-primary;
+      color: $color-surface;
+      text-decoration: none;
+    }
+  }
+
+  &__delete-button {
+    padding: $space-2 $space-4;
+    border: 1px solid $color-danger;
+    border-radius: $radius-sm;
+    background: $color-surface;
+    color: $color-danger;
+    font-size: $font-size-sm;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba($color-danger, 0.08);
+    }
+  }
+
+  &__info-card,
+  &__courses-card {
+    @include card;
+    padding: $space-4;
+    margin-bottom: $space-4;
+  }
+
+  &__info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-2 0;
+    font-size: $font-size-sm;
+
+    &:not(:last-child) {
+      border-bottom: 1px solid $color-border;
+    }
+  }
+
+  &__info-label {
+    color: $color-text-muted;
+  }
+
+  &__info-value {
+    color: $color-text;
+    font-weight: 500;
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-1;
+    justify-content: flex-end;
+  }
+
+  &__tag {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    background: $color-background;
+    border-radius: $radius-sm;
+    padding: 2px $space-2;
+  }
+
+  &__courses-card h3 {
+    margin-bottom: $space-3;
+  }
+
+  &__course-list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    list-style: none;
+  }
+
+  &__course-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+    padding: $space-3;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    color: $color-text;
+
+    &:hover {
+      border-color: $color-primary;
+      text-decoration: none;
+      background: $color-background;
+    }
+  }
+
+  &__course-title {
+    font-size: $font-size-sm;
+    font-weight: 500;
+  }
+
+  &__course-badge {
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+
+    &--taslak {
+      background: rgba($color-text-muted, 0.14);
+      color: $color-text-muted;
+    }
+    &--yayinda {
+      background: rgba($color-success, 0.14);
+      color: $color-success;
+    }
+    &--arsivlendi {
+      background: rgba($color-danger, 0.1);
+      color: $color-danger;
+    }
+  }
+}

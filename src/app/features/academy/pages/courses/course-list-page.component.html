@@ -1,0 +1,214 @@
+<div class="course-list-page">
+  <div class="course-list-page__header">
+    <h2>Kurslar</h2>
+    <a *appHasRole="MANAGER_ROLES" class="course-list-page__new-button" routerLink="/kurslar/yeni">Yeni Kurs</a>
+  </div>
+
+  @if (isParticipant()) {
+    <div class="course-list-page__tabs" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        class="course-list-page__tab"
+        [class.course-list-page__tab--active]="activeView() === 'tumu'"
+        [attr.aria-selected]="activeView() === 'tumu'"
+        (click)="setView('tumu')"
+      >
+        Tüm Kurslar
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="course-list-page__tab"
+        [class.course-list-page__tab--active]="activeView() === 'kurslarim'"
+        [attr.aria-selected]="activeView() === 'kurslarim'"
+        (click)="setView('kurslarim')"
+      >
+        Kurslarım
+        @if (myEnrolledCourses().length > 0) {
+          <span class="course-list-page__tab-count">{{ myEnrolledCourses().length }}</span>
+        }
+      </button>
+    </div>
+  }
+
+  @if (activeView() === 'tumu') {
+    <div class="course-list-page__filters">
+      <input
+        type="text"
+        class="course-list-page__search"
+        placeholder="Kurs adı veya kategoriye göre ara..."
+        [formControl]="searchControl"
+      />
+
+      <div class="course-list-page__mega-menu">
+        <button type="button" class="course-list-page__mega-trigger" (click)="toggleMegaMenu()">
+          {{ categoryButtonLabel() }}
+        </button>
+
+        @if (megaMenuOpen()) {
+          <div class="course-list-page__mega-panel" (mouseleave)="onCategoryHoverEnd()">
+            <div class="course-list-page__mega-categories">
+              <button
+                type="button"
+                (mouseenter)="onCategoryHover('')"
+                (click)="clearCategoryFilter()"
+              >
+                Tüm Kategoriler
+              </button>
+              @for (group of categoryTree(); track group.category) {
+                <button
+                  type="button"
+                  (mouseenter)="onCategoryHover(group.category)"
+                  (click)="selectCategory(group.category)"
+                >
+                  {{ group.category }}
+                </button>
+              }
+            </div>
+
+            @if (hoveredSubCategories().length > 0) {
+              <div class="course-list-page__mega-subcategories">
+                @for (sub of hoveredSubCategories(); track sub) {
+                  <button type="button" (click)="selectCategory(hoveredCategory() ?? '', sub)">
+                    {{ sub }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      @if (!isParticipant()) {
+        <app-filter-select
+          [formControl]="statusControl"
+          [options]="statusSelectOptions"
+          placeholder="Tüm Durumlar"
+        />
+      }
+
+      <app-filter-select [formControl]="sortControl" [options]="sortSelectOptions" placeholder="Sırala" />
+    </div>
+
+    @if (errorMessage()) {
+      <div class="course-list-page__error">{{ errorMessage() }}</div>
+    }
+
+    @if (loading()) {
+      <div class="course-list-page__status">Yükleniyor...</div>
+    } @else if (!result() || result()!.total === 0) {
+      <div class="course-list-page__status">Henüz hiç kurs eklenmedi.</div>
+    } @else {
+      <div class="course-list-page__grid">
+        @for (course of result()!.items; track course.id) {
+          <a class="course-list-page__card" [routerLink]="['/kurslar', course.id]">
+            <div class="course-list-page__card-top">
+              <span class="course-list-page__badge" [class]="'course-list-page__badge--' + STATUS_MODIFIERS[course.status]">
+                {{ STATUS_LABELS[course.status] }}
+              </span>
+              <span class="course-list-page__category">{{ course.category }}</span>
+            </div>
+
+            <h3 class="course-list-page__card-title">{{ course.title }}</h3>
+            <p class="course-list-page__card-desc">{{ course.description }}</p>
+
+            <div class="course-list-page__card-meta">
+              <span>{{ instructorName(course) }}</span>
+              <span>{{ formatDate(course.startDate) }} – {{ formatDate(course.endDate) }}</span>
+            </div>
+
+            <div class="course-list-page__card-footer">
+              <span class="course-list-page__card-tag">{{ moduleCount(course) }} modül</span>
+              <span class="course-list-page__card-tag">{{ course.capacity }} kişi</span>
+            </div>
+
+            @if (isParticipant() && course.status === CourseStatus.Yayinda) {
+              @if (isJoinPending(course.id)) {
+                <div class="course-list-page__join-pending-row">
+                  <span class="course-list-page__join-pending">Onay Bekleniyor</span>
+                  <button
+                    type="button"
+                    class="course-list-page__withdraw-button"
+                    [disabled]="withdrawingIds().has(myEnrollmentByCourseId().get(course.id)!.id)"
+                    (click)="withdrawEnrollment($event, myEnrollmentByCourseId().get(course.id)!)"
+                  >
+                    Geri Çek
+                  </button>
+                </div>
+              } @else if (canRequestEnrollment(course.id)) {
+                <button
+                  type="button"
+                  class="course-list-page__join-button"
+                  [disabled]="joiningCourseIds().has(course.id)"
+                  (click)="joinCourse($event, course)"
+                >
+                  Kursa Katıl
+                </button>
+              }
+            }
+          </a>
+        }
+      </div>
+
+      <div class="course-list-page__pagination">
+        <span class="course-list-page__pagination-info">
+          Sayfa {{ result()!.page }} / {{ totalPages() }} ({{ result()!.total }} kayıt)
+        </span>
+        <div class="course-list-page__pagination-actions">
+          <button type="button" [disabled]="result()!.page <= 1" (click)="onPageChange(result()!.page - 1)">
+            Önceki
+          </button>
+          <button type="button" [disabled]="result()!.page >= totalPages()" (click)="onPageChange(result()!.page + 1)">
+            Sonraki
+          </button>
+        </div>
+      </div>
+    }
+  } @else {
+    @if (myCoursesLoading()) {
+      <div class="course-list-page__status">Yükleniyor...</div>
+    } @else if (myEnrolledCourses().length === 0) {
+      <div class="course-list-page__status">Henüz kayıtlı olduğunuz bir kurs yok.</div>
+    } @else {
+      <div class="course-list-page__grid">
+        @for (row of myEnrolledCourses(); track row.course.id) {
+          <a class="course-list-page__card" [routerLink]="['/kurslar', row.course.id]">
+            <div class="course-list-page__card-top">
+              <span
+                class="course-list-page__badge course-list-page__badge--enrollment"
+                [class]="'course-list-page__badge--enrollment-' + ENROLLMENT_STATUS_MODIFIERS[row.enrollment.status]"
+              >
+                {{ ENROLLMENT_STATUS_LABELS[row.enrollment.status] }}
+              </span>
+              <span class="course-list-page__category">{{ row.course.category }}</span>
+            </div>
+
+            <h3 class="course-list-page__card-title">{{ row.course.title }}</h3>
+            <p class="course-list-page__card-desc">{{ row.course.description }}</p>
+
+            <div class="course-list-page__card-meta">
+              <span>{{ instructorName(row.course) }}</span>
+              <span>{{ formatDate(row.course.startDate) }} – {{ formatDate(row.course.endDate) }}</span>
+            </div>
+
+            <div class="course-list-page__card-footer">
+              <span class="course-list-page__card-tag">{{ moduleCount(row.course) }} modül</span>
+            </div>
+
+            @if (row.enrollment.status === EnrollmentStatus.Beklemede) {
+              <button
+                type="button"
+                class="course-list-page__withdraw-button"
+                [disabled]="withdrawingIds().has(row.enrollment.id)"
+                (click)="withdrawEnrollment($event, row.enrollment)"
+              >
+                Talebi Geri Çek
+              </button>
+            }
+          </a>
+        }
+      </div>
+    }
+  }
+</div>

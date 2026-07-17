@@ -1,0 +1,130 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.confirm-dialog__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(15, 23, 42, 0.5);
+  animation: confirm-dialog-fade 0.15s ease-out;
+}
+
+.confirm-dialog__card {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 1001;
+  width: min(420px, calc(100vw - #{$space-4} * 2));
+  background: $color-surface;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-md;
+  padding: $space-5;
+  transform: translate(-50%, -50%);
+  animation: confirm-dialog-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    border-radius: $radius-lg $radius-lg 0 0;
+    background: linear-gradient(90deg, $color-primary, $color-info);
+  }
+}
+
+.confirm-dialog__title {
+  font-size: $font-size-lg;
+  font-weight: 700;
+  color: $color-text;
+  margin-bottom: $space-2;
+}
+
+.confirm-dialog__message {
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+  line-height: 1.5;
+}
+
+.confirm-dialog__input-label {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  margin-top: $space-3;
+  font-size: $font-size-sm;
+  color: $color-text;
+}
+
+.confirm-dialog__input {
+  @include filter-input;
+  border-radius: $radius-sm;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.confirm-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: $space-2;
+  margin-top: $space-5;
+}
+
+.confirm-dialog__cancel {
+  padding: $space-2 $space-4;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  background: $color-surface;
+  color: $color-text;
+  font-size: $font-size-sm;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    background: $color-background;
+  }
+}
+
+.confirm-dialog__confirm {
+  padding: $space-2 $space-4;
+  border: none;
+  border-radius: $radius-sm;
+  background: $color-primary;
+  color: $color-surface;
+  font-size: $font-size-sm;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: $color-primary-dark;
+  }
+
+  &--danger {
+    background: $color-danger;
+
+    &:hover {
+      background: darken($color-danger, 8%);
+    }
+  }
+}
+
+@keyframes confirm-dialog-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes confirm-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}

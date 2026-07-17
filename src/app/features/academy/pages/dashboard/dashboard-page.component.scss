@@ -1,0 +1,773 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.dashboard-page {
+  &__header {
+    margin-bottom: $space-4;
+
+    h2 {
+      margin-bottom: $space-1;
+    }
+  }
+
+  &__welcome {
+    color: $color-text-muted;
+    font-size: $font-size-sm;
+  }
+
+  &__kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: $space-4;
+    margin-bottom: $space-5;
+  }
+
+  &__kpi-card {
+    position: relative;
+    z-index: 1;
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-lg;
+    box-shadow: $shadow-sm;
+    padding: $space-4;
+    cursor: default;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: $space-4;
+      right: $space-4;
+      height: 3px;
+      border-radius: 0 0 3px 3px;
+      background: var(--kpi-accent, #{$color-primary});
+      opacity: 0.9;
+    }
+
+    // --clickable: kartın viewAllPath'i varsa, tıklanınca ilgili sayfaya gider.
+    &--clickable {
+      cursor: pointer;
+    }
+
+    &:hover {
+      transform: translateY(-3px);
+      // transform yeni bir stacking context açar; z-index'i burada da
+      // yükseltmezsek önizleme paneli (z-index:30) sadece kendi kartının
+      // içinde geçerli kalır ve ızgaradaki bir alttaki komşu kart üzerine biner.
+      z-index: 20;
+      border-color: var(--kpi-accent, #{$color-primary});
+      box-shadow: 0 16px 32px -14px var(--kpi-glow, rgba(79, 70, 229, 0.35)), $shadow-sm;
+    }
+
+    &:hover .dashboard-page__kpi-icon {
+      transform: scale(1.08);
+    }
+
+    &:hover .dashboard-page__kpi-hint {
+      opacity: 1;
+      transform: rotate(180deg);
+      background: var(--kpi-tint);
+      color: var(--kpi-accent);
+    }
+
+    // Önizleme listesi sadece hover ile açılır (masaüstü) — tıklama artık
+    // doğrudan ilgili sayfaya gitmek için kullanılıyor.
+    &:hover .dashboard-page__kpi-preview {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    &--course {
+      --kpi-accent: #{$color-primary};
+      --kpi-tint: #{rgba($color-primary, 0.12)};
+      --kpi-glow: #{rgba($color-primary, 0.3)};
+    }
+    &--exam {
+      --kpi-accent: #{$color-warning};
+      --kpi-tint: #{rgba($color-warning, 0.14)};
+      --kpi-glow: #{rgba($color-warning, 0.3)};
+    }
+    &--certificate {
+      --kpi-accent: #{$color-success};
+      --kpi-tint: #{rgba($color-success, 0.14)};
+      --kpi-glow: #{rgba($color-success, 0.3)};
+    }
+    &--people {
+      --kpi-accent: #{$color-danger};
+      --kpi-tint: #{rgba($color-danger, 0.1)};
+      --kpi-glow: #{rgba($color-danger, 0.3)};
+    }
+    &--instructor {
+      --kpi-accent: #{$color-primary-dark};
+      --kpi-tint: #{rgba($color-primary-dark, 0.12)};
+      --kpi-glow: #{rgba($color-primary-dark, 0.3)};
+    }
+    &--check {
+      --kpi-accent: #{$color-success};
+      --kpi-tint: #{rgba($color-success, 0.14)};
+      --kpi-glow: #{rgba($color-success, 0.3)};
+    }
+    &--alert {
+      --kpi-accent: #{$color-warning};
+      --kpi-tint: #{rgba($color-warning, 0.14)};
+      --kpi-glow: #{rgba($color-warning, 0.3)};
+    }
+  }
+
+  &__kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: $radius-md;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: $space-3;
+    background: var(--kpi-tint, #{rgba($color-primary, 0.1)});
+    color: var(--kpi-accent, #{$color-primary});
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  &__kpi-hint {
+    position: absolute;
+    top: $space-3;
+    right: $space-3;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: $color-background;
+    color: $color-text-muted;
+    opacity: 0.6;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease,
+      background 0.2s ease, color 0.2s ease;
+
+    svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
+
+  &__kpi-value {
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: $color-text;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__kpi-label {
+    display: block;
+    margin-top: 2px;
+    font-size: $font-size-sm;
+    font-weight: 500;
+    color: $color-text-muted;
+  }
+
+  &__kpi-preview {
+    position: absolute;
+    // top flush with the card (no gap) so the hover chain never breaks while
+    // the pointer travels from the card down into the preview; the visual
+    // breathing room is simulated with top padding instead of an offset.
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(6px);
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    box-shadow: 0 20px 40px -16px rgba(15, 23, 42, 0.22), $shadow-md;
+    padding: $space-3 $space-2 $space-2;
+    max-height: 240px;
+    overflow-y: auto;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-6px) scale(0.97);
+    transform-origin: top center;
+    transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: $space-4;
+      width: 12px;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.98);
+      border-left: 1px solid $color-border;
+      border-top: 1px solid $color-border;
+      border-radius: 2px 0 0 0;
+      transform: rotate(45deg);
+    }
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: $color-border;
+      border-radius: 999px;
+    }
+
+    ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: $space-2;
+      font-size: $font-size-sm;
+      color: $color-text;
+      padding: $space-2;
+      border-radius: $radius-sm;
+      transition: background 0.15s ease;
+
+      &::before {
+        content: '';
+        flex-shrink: 0;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--kpi-accent, #{$color-primary});
+      }
+
+      &:hover {
+        background: $color-background;
+      }
+    }
+  }
+
+  &__kpi-preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+    padding: $space-1 $space-2 $space-2;
+    margin-bottom: $space-1;
+    border-bottom: 1px solid $color-border;
+
+    span:first-child {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: $color-text-muted;
+    }
+  }
+
+  &__kpi-preview-count {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--kpi-accent, #{$color-primary});
+    background: var(--kpi-tint, #{rgba($color-primary, 0.1)});
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+
+  &__kpi-preview-empty {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    text-align: center;
+    padding: $space-3 $space-2;
+  }
+
+  // ==== Katılımcı Genel Bakış: statik KPI kartları (sparkline'lı, önizlemesiz) ====
+  &__kpi-grid--static {
+    align-items: stretch;
+  }
+
+  &__kpi-card--static {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    cursor: default;
+
+    &.dashboard-page__kpi-card--linkable {
+      cursor: pointer;
+    }
+
+    &:hover,
+    &--expanded {
+      transform: none;
+      z-index: 1;
+    }
+
+    &.dashboard-page__kpi-card--linkable:hover {
+      transform: translateY(-3px);
+      z-index: 1;
+      border-color: var(--kpi-accent, #{$color-primary});
+      box-shadow: 0 16px 32px -14px var(--kpi-glow, rgba(79, 70, 229, 0.35)), $shadow-sm;
+    }
+  }
+
+  &__kpi-top {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    margin-bottom: $space-3;
+  }
+
+  &__kpi-card--static &__kpi-icon {
+    margin-bottom: 0;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  &__kpi-title {
+    flex: 1;
+    min-width: 0;
+    font-size: $font-size-sm;
+    font-weight: 500;
+    color: $color-text-muted;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__kpi-arrow {
+    flex-shrink: 0;
+    @include flex-center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: $color-background;
+    color: $color-text-muted;
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  &__kpi-subtitle {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.8rem;
+    color: $color-text-muted;
+  }
+
+  // ==== Yaklaşan Aktiviteler (takvim olayları) ====
+  &__upcoming-card {
+    @include card;
+    padding: $space-4;
+    margin-bottom: $space-4;
+  }
+
+  &__upcoming-list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+  }
+
+  &__upcoming-item {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-3;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    transition: border-color 0.15s ease;
+
+    &:hover {
+      border-color: $color-primary;
+    }
+  }
+
+  &__upcoming-date {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: $radius-md;
+    background: rgba($color-primary, 0.1);
+    color: $color-primary;
+    line-height: 1.1;
+  }
+
+  &__upcoming-day {
+    font-size: 1.1rem;
+    font-weight: 800;
+  }
+
+  &__upcoming-month {
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  &__upcoming-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__upcoming-title {
+    font-size: $font-size-sm;
+    font-weight: 600;
+    color: $color-text;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__upcoming-type {
+    display: inline-block;
+    margin-right: $space-1;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    background: rgba($color-primary, 0.12);
+    color: $color-primary;
+
+    &--sinav {
+      background: rgba($color-warning, 0.14);
+      color: $color-warning;
+    }
+  }
+
+  &__upcoming-sub {
+    font-size: 0.8rem;
+    color: $color-text-muted;
+  }
+
+  &__upcoming-days-left {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: $color-primary;
+    background: rgba($color-primary, 0.1);
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  // ==== Kurs İlerlemeniz / Son Aktiviteler iki sütunlu bölüm ====
+  &__columns {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: $space-4;
+    align-items: start;
+
+    @include responsive(tablet) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__progress-card,
+  &__activity-card {
+    @include card;
+    padding: $space-4;
+  }
+
+  &__stats-overview {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: $space-3;
+  }
+
+  &__stats-overview-item {
+    @include flex-center($space-1);
+    flex-direction: column;
+    padding: $space-3;
+    background: $color-background;
+    border-radius: $radius-md;
+    text-align: center;
+  }
+
+  &__stats-overview-value {
+    font-size: $font-size-xl;
+    font-weight: 700;
+    color: $color-primary;
+  }
+
+  &__stats-overview-label {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+  }
+
+  @include responsive(mobile) {
+    &__stats-overview {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+    margin-bottom: $space-3;
+
+    h3 {
+      font-size: $font-size-base;
+    }
+  }
+
+  &__card-link {
+    flex-shrink: 0;
+    border: none;
+    background: none;
+    padding: 0;
+    color: $color-primary;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__progress-list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    margin-bottom: $space-4;
+  }
+
+  &__progress-item {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-3;
+  }
+
+  &__progress-item-icon {
+    flex-shrink: 0;
+    @include flex-center;
+    width: 36px;
+    height: 36px;
+    border-radius: $radius-md;
+    background: rgba($color-primary, 0.1);
+    color: $color-primary;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  &__progress-item-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__progress-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+    margin-bottom: $space-1;
+  }
+
+  &__progress-item-title {
+    font-size: $font-size-sm;
+    font-weight: 600;
+    color: $color-text;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__progress-item-percent {
+    flex-shrink: 0;
+    font-size: $font-size-sm;
+    font-weight: 700;
+    color: $color-primary;
+  }
+
+  &__progress-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: $color-background;
+    overflow: hidden;
+  }
+
+  &__progress-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: $color-primary;
+    transition: width 0.3s ease;
+  }
+
+  &__progress-item-date {
+    display: block;
+    margin-top: $space-1;
+    font-size: 0.75rem;
+    color: $color-text-muted;
+  }
+
+  &__discover {
+    text-align: center;
+    padding: $space-4 $space-2;
+    border-top: 1px dashed $color-border;
+
+    p {
+      font-size: $font-size-sm;
+      color: $color-text-muted;
+      margin: $space-2 0 $space-3;
+
+      a {
+        color: $color-primary;
+        font-weight: 600;
+      }
+    }
+  }
+
+  &__discover-icon {
+    @include flex-center;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: rgba($color-primary, 0.1);
+    color: $color-primary;
+
+    svg {
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  &__discover-button {
+    display: inline-block;
+    padding: $space-2 $space-4;
+    background: $color-primary;
+    color: $color-surface;
+    border-radius: $radius-sm;
+    font-size: $font-size-sm;
+    font-weight: 500;
+
+    &:hover {
+      background: $color-primary-dark;
+      text-decoration: none;
+    }
+  }
+
+  &__activity-list--rich {
+    li {
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+  }
+
+  &__activity-icon {
+    flex-shrink: 0;
+    @include flex-center;
+    width: 32px;
+    height: 32px;
+    border-radius: $radius-md;
+    background: rgba($color-primary, 0.1);
+    color: $color-primary;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  &__activity-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__activity-list--rich &__activity-desc {
+    font-weight: 600;
+  }
+
+  &__activity-sub {
+    font-size: 0.8rem;
+    color: $color-text-muted;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__activity-list--rich &__activity-time {
+    align-self: flex-start;
+  }
+
+  &__activity {
+    @include card;
+    padding: $space-4;
+
+    h3 {
+      margin-bottom: $space-3;
+      font-size: $font-size-base;
+    }
+  }
+
+  &__activity-empty {
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+  }
+
+  &__activity-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+
+    li {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: $space-3;
+      padding: $space-2 0;
+      border-bottom: 1px solid $color-border;
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+  }
+
+  &__activity-desc {
+    font-size: $font-size-sm;
+    color: $color-text;
+  }
+
+  &__activity-time {
+    flex-shrink: 0;
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+  }
+}

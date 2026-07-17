@@ -1,0 +1,39 @@
+<div class="participant-list-page">
+  <div class="participant-list-page__header">
+    <h2>Katılımcılar</h2>
+    <div class="participant-list-page__actions">
+      <input
+        type="text"
+        class="participant-list-page__search"
+        placeholder="İsim veya e-postaya göre ara..."
+        [formControl]="searchControl"
+      />
+      <button type="button" class="participant-list-page__secondary-button" (click)="exportToCsv()">
+        Dışa Aktar
+      </button>
+      <label class="participant-list-page__secondary-button">
+        İçe Aktar
+        <input type="file" accept=".csv" hidden (change)="onFileSelected($event)" />
+      </label>
+      <a class="participant-list-page__new-button" routerLink="/katilimcilar/yeni">Yeni Katılımcı</a>
+    </div>
+  </div>
+
+  <div class="participant-list-page__filters">
+    <app-filter-select [formControl]="statusControl" [options]="statusOptions" placeholder="Tüm Durumlar" />
+    <app-filter-select [formControl]="sortControl" [options]="sortOptions" placeholder="Sırala" />
+  </div>
+
+  @if (errorMessage()) {
+    <div class="participant-list-page__error">{{ errorMessage() }}</div>
+  }
+
+  <app-data-table
+    [columns]="columns"
+    [result]="result()"
+    [loading]="loading()"
+    emptyMessage="Henüz hiç katılımcı eklenmedi."
+    (pageChange)="onPageChange($event)"
+    (rowClick)="onRowClick($event)"
+  />
+</div>
